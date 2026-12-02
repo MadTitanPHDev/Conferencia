@@ -114,11 +114,15 @@ if ($CreateGitHubRelease) {
     $notes = @"
 ## ConferenciaNFs $Version
 
-Devolvida ao dist. so existe na fila de Devolucoes. Na conferencia e nas divergencias, confirmar a pre-nota deixa a devolucao pendente.
+A nota passa a achar o pedido pelos produtos, mesmo quando a quantidade atendida ainda nao foi preenchida. Na pre-nota de divergencia aparece o numero do pedido e a quantidade pedida.
 
-A lista de prints deixa de pedir a nota que a conferencia depois tirou da devolucao. A observacao da devolucao aparece na pre-nota. As legendas OLS ficam em ordem alfabetica.
+Na conferencia, a nota selecionada mostra o item devolvido ou o item enviado ao comprador. O amarelo que ja foi enviado indica quem esta aguardando e o texto da pendencia.
 
-A fila mostra quantas pendentes ja estao na planilha. Consulta CMED baixa a lista da ANVISA e informa fabricante, precos e se o medicamento e controlado.
+O comprador recebe um lembrete a cada 2 horas das pendencias que continuam com ele. Se a distribuidora estiver rastreada, o aviso diz quantos dias faltam para o prazo.
+
+Itens vigiados (destacavel, cartelado ou valor alto) avisam na importacao do VSM, marcam o card da loja e a nota na conferencia.
+
+O atalho de data passa a ser Hoje. A exportacao da fila de devolucoes inclui o total.
 
 ### Configuracao (app-settings.json)
 

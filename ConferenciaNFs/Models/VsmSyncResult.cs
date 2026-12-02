@@ -7,4 +7,5 @@ public sealed class VsmSyncResult
     public int Atualizadas { get; set; }
     public int Ignoradas { get; set; }
     public int Relocadas { get; set; }
+    public List<AlertaItemDisparo> AlertasItem { get; } = [];
 }

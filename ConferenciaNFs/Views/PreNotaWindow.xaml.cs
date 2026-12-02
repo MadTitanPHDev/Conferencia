@@ -32,6 +32,9 @@ public partial class PreNotaWindow : Window
     public IReadOnlyList<long> NotasRepintadas =>
         DataContext is PreNotaViewModel vm ? vm.NotasRepintadas : [];
 
+    public IReadOnlyList<DevolucaoItemPreNota> ItensGravados =>
+        DataContext is PreNotaViewModel vm ? vm.ItensGravados : [];
+
     private void Cancelar_Click(object sender, RoutedEventArgs e)
     {
         DialogResult = false;

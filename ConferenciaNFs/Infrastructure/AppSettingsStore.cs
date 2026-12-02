@@ -188,4 +188,14 @@ public sealed class AppSettings
     public string UltimoIntervaloInicio { get; set; } = string.Empty;
 
     public string UltimoIntervaloFim { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Pessoa para quem este PC mostrou o lembrete de pendência aberta.
+    /// </summary>
+    public long LembretePendenciaPessoaId { get; set; }
+
+    /// <summary>
+    /// Horário local do último lembrete, yyyy-MM-dd HH:mm:ss. Vazio até o primeiro.
+    /// </summary>
+    public string LembretePendenciaEm { get; set; } = string.Empty;
 }

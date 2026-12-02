@@ -419,11 +419,14 @@ public sealed class DetalheNotaViewModel : ViewModelBase
 
             var enviados = Itens.Where(i => i.CompradorId > 0).Select(i => i.ParaPendencia()).ToList();
             DestinoEnviado = string.Join(", ", grupos.Select(g => g.First().CompradorNome).Distinct());
-            ItensEnviados = PendenciaConferenciaLeitura.TextoItens(enviados);
+            ItensEnviados = PendenciaConferenciaLeitura.TextoItensDetalhe(enviados);
             _nota.StatusConferencia = StatusConferenciaValues.Amarelo;
             _nota.OrigemStatus = OrigemStatusValues.Manual;
             _nota.DestinoPendencia = DestinoEnviado;
             _nota.ItensPendencia = ItensEnviados;
+            _nota.ObservacaoPendencia = string.Join(
+                " | ",
+                enviados.Select(i => (i.Motivo ?? string.Empty).Trim()).Where(m => m.Length > 0).Distinct());
             PendenciaEnviada = true;
             MensagemStatus = $"Nota {_nota.NumNota}: amarelo, enviada para {DestinoEnviado}. Continua na conferencia.";
         }

@@ -1,3 +1,4 @@
+using ConferenciaNFs.Infrastructure;
 using ConferenciaNFs.Models;
 using Dapper;
 using MySqlConnector;
@@ -179,7 +180,8 @@ public sealed class VsmComprasReader
     }
 
     /// <summary>
-    /// Pedidos da mesma loja na data de emissão ou de entrada, só com produtos desta nota.
+    /// Escolhe os pedidos da mesma loja, entre 7 dias antes da emissão e a entrada,
+    /// que cobrem os produtos da nota. Atendido vazio usa a quantidade pedida.
     /// </summary>
     public async Task<IReadOnlyList<ComparacaoProdutoPedido>> ListarComparacaoPedidosAsync(
         int codCompra,
@@ -188,7 +190,7 @@ public sealed class VsmComprasReader
         if (codCompra <= 0)
             return [];
 
-        const string sql = """
+        const string sqlItens = """
             SELECT
                 i.CODPROD AS CodProd,
                 SUM(i.QUANTITEMCOMPRA) AS QtdNota,
@@ -197,60 +199,93 @@ public sealed class VsmComprasReader
                 CASE
                     WHEN SUM(i.QUANTITEMCOMPRA) = 0 THEN 0
                     ELSE SUM(i.CUSTOUNIT * i.QUANTITEMCOMPRA) / SUM(i.QUANTITEMCOMPRA)
-                END AS PrecoUnitarioNota,
-                COALESCE(ped.QtdAtendida, 0) AS QtdAtendida,
-                COALESCE(ped.QtdPedida, 0) AS QtdPedida,
-                COALESCE(ped.PrecoUnitarioPedido, 0) AS PrecoUnitarioPedido,
-                COALESCE(ped.DescontoPedido, 0) AS DescontoPedido,
-                CASE WHEN ped.CodProd IS NULL THEN 0 ELSE 1 END AS TemPedidoNumero
+                END AS PrecoUnitarioNota
             FROM itens_compra i
-            INNER JOIN compras c ON c.CODCOMPRA = i.CODCOMPRA
-            LEFT JOIN (
-                SELECT
-                    pi.CODPROD AS CodProd,
-                    SUM(COALESCE(pi.QUANTATEND, 0)) AS QtdAtendida,
-                    SUM(COALESCE(pi.QUANTPED, 0)) AS QtdPedida,
-                    CASE
-                        WHEN SUM(COALESCE(pi.QUANTATEND, pi.QUANTPED, 0)) = 0
-                            THEN AVG(COALESCE(pi.VALORUNIT, 0))
-                        ELSE SUM(COALESCE(pi.QUANTATEND, pi.QUANTPED, 0) * COALESCE(pi.VALORUNIT, 0))
-                             / SUM(COALESCE(pi.QUANTATEND, pi.QUANTPED, 0))
-                    END AS PrecoUnitarioPedido,
-                    CASE
-                        WHEN SUM(COALESCE(pi.QUANTATEND, pi.QUANTPED, 0)) = 0
-                            THEN AVG(COALESCE(pi.PERCDESCFORN, 0))
-                        ELSE SUM(COALESCE(pi.QUANTATEND, pi.QUANTPED, 0) * COALESCE(pi.PERCDESCFORN, 0))
-                             / SUM(COALESCE(pi.QUANTATEND, pi.QUANTPED, 0))
-                    END AS DescontoPedido
-                FROM compras c2
-                INNER JOIN pedido p
-                    ON p.CODLOJA = c2.CODLOJA
-                   AND p.DATAPEDIDO IN (c2.DATAEMISSAO, c2.DATACOMPRA)
-                INNER JOIN pedidoitens pi ON pi.IDPEDIDO = p.IDPEDIDO
-                WHERE c2.CODCOMPRA = @CodCompra
-                  AND EXISTS (
-                      SELECT 1
-                      FROM itens_compra ix
-                      WHERE ix.CODCOMPRA = c2.CODCOMPRA
-                        AND ix.CODPROD = pi.CODPROD
-                  )
-                GROUP BY pi.CODPROD
-            ) ped ON ped.CodProd = i.CODPROD
             WHERE i.CODCOMPRA = @CodCompra
-            GROUP BY i.CODPROD, ped.CodProd, ped.QtdAtendida, ped.QtdPedida,
-                     ped.PrecoUnitarioPedido, ped.DescontoPedido
+            GROUP BY i.CODPROD
+            """;
+
+        const string sqlPedidos = """
+            SELECT
+                p.NUMPEDIDO AS NumPedido,
+                p.CODFORN AS CodForn,
+                p.DATAPEDIDO AS DataPedido,
+                c.CODFORN AS CodFornNota,
+                COALESCE(c.DATAEMISSAO, c.DATACOMPRA) AS DataReferencia,
+                pi.CODPROD AS CodProd,
+                COALESCE(pi.QUANTPED, 0) AS QuantPed,
+                pi.QUANTATEND AS QuantAtend,
+                COALESCE(pi.VALORUNIT, 0) AS ValorUnit,
+                COALESCE(pi.PERCDESCFORN, 0) AS PercDescForn
+            FROM compras c
+            INNER JOIN pedido p
+                ON p.CODLOJA = c.CODLOJA
+               AND p.DATAPEDIDO >= DATE_SUB(COALESCE(c.DATAEMISSAO, c.DATACOMPRA), INTERVAL 7 DAY)
+               AND p.DATAPEDIDO <= CASE
+                    WHEN c.DATACOMPRA IS NULL THEN COALESCE(c.DATAEMISSAO, c.DATACOMPRA)
+                    WHEN c.DATAEMISSAO IS NULL THEN c.DATACOMPRA
+                    WHEN c.DATACOMPRA >= c.DATAEMISSAO THEN c.DATACOMPRA
+                    ELSE c.DATAEMISSAO
+               END
+            INNER JOIN pedidoitens pi ON pi.IDPEDIDO = p.IDPEDIDO
+            WHERE c.CODCOMPRA = @CodCompra
+              AND EXISTS (
+                  SELECT 1
+                  FROM itens_compra ix
+                  WHERE ix.CODCOMPRA = c.CODCOMPRA
+                    AND ix.CODPROD = pi.CODPROD
+              )
             """;
 
         await using var connection = CriarConexao();
         await connection.OpenAsync(cancellationToken);
 
-        var registros = await connection.QueryAsync<ComparacaoProdutoPedido>(new CommandDefinition(
-            sql,
+        var itens = (await connection.QueryAsync<ComparacaoProdutoPedido>(new CommandDefinition(
+            sqlItens,
             new { CodCompra = codCompra },
             commandTimeout: 60,
-            cancellationToken: cancellationToken));
+            cancellationToken: cancellationToken))).AsList();
 
-        return registros.AsList();
+        var linhas = (await connection.QueryAsync<PedidoCandidatoConsulta>(new CommandDefinition(
+            sqlPedidos,
+            new { CodCompra = codCompra },
+            commandTimeout: 60,
+            cancellationToken: cancellationToken))).AsList();
+
+        if (linhas.Count == 0)
+            return itens;
+
+        var candidatos = linhas.Select(l => new PedidoCandidatoLinha
+        {
+            NumPedido = l.NumPedido,
+            CodForn = l.CodForn,
+            DataPedido = l.DataPedido,
+            CodProd = l.CodProd,
+            QuantPed = l.QuantPed,
+            QuantAtend = l.QuantAtend,
+            ValorUnit = l.ValorUnit,
+            PercDescForn = l.PercDescForn
+        }).ToList();
+
+        return SelecaoPedidoNota.Cruzar(
+            itens,
+            candidatos,
+            linhas[0].CodFornNota,
+            linhas[0].DataReferencia);
+    }
+
+    private sealed class PedidoCandidatoConsulta
+    {
+        public long NumPedido { get; set; }
+        public int CodForn { get; set; }
+        public DateTime? DataPedido { get; set; }
+        public int CodFornNota { get; set; }
+        public DateTime? DataReferencia { get; set; }
+        public int CodProd { get; set; }
+        public decimal QuantPed { get; set; }
+        public decimal? QuantAtend { get; set; }
+        public decimal ValorUnit { get; set; }
+        public decimal PercDescForn { get; set; }
     }
 
     public const int LimiteBuscaEan = 400;
@@ -350,6 +385,46 @@ public sealed class VsmComprasReader
         }
 
         return mapa;
+    }
+
+    public async Task<IReadOnlyList<ItemVigiadoVsm>> ListarItensVigiadosAsync(
+        IReadOnlyCollection<int> codigos,
+        IReadOnlyCollection<string> eans,
+        CancellationToken cancellationToken = default)
+    {
+        var codigosValidos = codigos.Where(c => c > 0).Distinct().ToArray();
+        var eansValidos = eans.Where(e => !string.IsNullOrWhiteSpace(e)).Distinct(StringComparer.Ordinal).ToArray();
+        if (codigosValidos.Length == 0 || eansValidos.Length == 0)
+            return [];
+
+        var achados = new List<ItemVigiadoVsm>();
+        await using var connection = CriarConexao();
+        await connection.OpenAsync(cancellationToken);
+        foreach (var lote in codigosValidos.Chunk(400))
+        {
+            var linhas = await connection.QueryAsync<ItemVigiadoVsm>(new CommandDefinition(
+                """
+                SELECT i.CODCOMPRA AS CodCompra,
+                       COALESCE(i.NOMEPROD, '') AS NomeProd,
+                       COALESCE(i.QUANTITEMCOMPRA, 0) AS Quantidade,
+                       COALESCE(i.BARRAS_EAN, '') AS BarrasEan,
+                       COALESCE(i.BARRAS_EANTRIB, '') AS BarrasEanTrib
+                FROM itens_compra i
+                WHERE i.CODCOMPRA IN @Codigos
+                  AND (
+                        i.BARRAS_EAN IN @Eans
+                     OR i.BARRAS_EANTRIB IN @Eans
+                     OR TRIM(LEADING '0' FROM i.BARRAS_EAN) IN @Eans
+                     OR TRIM(LEADING '0' FROM i.BARRAS_EANTRIB) IN @Eans
+                  )
+                """,
+                new { Codigos = lote, Eans = eansValidos },
+                commandTimeout: 60,
+                cancellationToken: cancellationToken));
+            achados.AddRange(linhas);
+        }
+
+        return achados;
     }
 
     public static string NormalizarEan(string? ean)

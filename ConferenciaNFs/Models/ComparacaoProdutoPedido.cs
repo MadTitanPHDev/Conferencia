@@ -15,5 +15,7 @@ public sealed class ComparacaoProdutoPedido
     public decimal PrecoUnitarioPedido { get; set; }
     public decimal DescontoPedido { get; set; }
     public int TemPedidoNumero { get; set; }
+    public bool AtendidaInformada { get; set; }
+    public string NumerosPedido { get; set; } = string.Empty;
     public bool TemPedido => TemPedidoNumero != 0;
 }

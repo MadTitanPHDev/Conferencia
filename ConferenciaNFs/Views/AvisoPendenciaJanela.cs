@@ -24,6 +24,21 @@ public static class AvisoPendenciaJanela
         MostrarTexto("Pendencia resolvida", "O comprador respondeu\n\n" + string.Join("\n", linhas));
     }
 
+    public static void MostrarLembrete(IReadOnlyList<string> linhas)
+    {
+        if (linhas.Count == 0)
+            return;
+
+        var visiveis = linhas.Take(4).ToList();
+        if (linhas.Count > visiveis.Count)
+            visiveis.Add($"e mais {linhas.Count - visiveis.Count}");
+
+        MostrarTexto(
+            "Pendencia em aberto",
+            "Ainda aguardando sua resposta\n\n" + string.Join("\n", visiveis),
+            TimeSpan.FromSeconds(14));
+    }
+
     public static void Mostrar(IReadOnlyList<PendenciaAviso> novas)
     {
         if (novas.Count == 0)
@@ -34,6 +49,18 @@ public static class AvisoPendenciaJanela
             linhas.Add($"e mais {novas.Count - linhas.Count}");
 
         MostrarTexto("Nova pendencia", "Nova pendencia para voce\n\n" + string.Join("\n", linhas));
+    }
+
+    public static void MostrarItens(IReadOnlyList<AlertaItemDisparo> disparos)
+    {
+        if (disparos.Count == 0)
+            return;
+
+        var linhas = disparos.Take(4).Select(d => d.Texto).ToList();
+        if (disparos.Count > linhas.Count)
+            linhas.Add($"e mais {disparos.Count - linhas.Count}");
+
+        MostrarTexto("Item vigiado", "Chegou item vigiado\n\n" + string.Join("\n", linhas), TimeSpan.FromSeconds(14));
     }
 
     public static void MostrarDevolucoes(IReadOnlyList<AvisoDevolucaoPronto> avisos)

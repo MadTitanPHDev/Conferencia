@@ -168,11 +168,14 @@ public sealed class ConferenciaViewModel : ViewModelBase
     }
 
     public string TextoPendenciaSelecionada =>
-        NotaSelecionada is null || string.IsNullOrWhiteSpace(NotaSelecionada.DestinoPendencia)
+        NotaSelecionada is null
             ? string.Empty
-            : string.IsNullOrWhiteSpace(NotaSelecionada.EnviadoPorPendencia)
-                ? $"Enviada para {NotaSelecionada.DestinoPendencia}. {NotaSelecionada.ItensPendencia}"
-                : $"Enviada por {NotaSelecionada.EnviadoPorPendencia} para {NotaSelecionada.DestinoPendencia}. {NotaSelecionada.ItensPendencia}";
+            : PendenciaConferenciaLeitura.TextoFaixa(
+                NotaSelecionada.StatusConferencia,
+                NotaSelecionada.DestinoPendencia,
+                NotaSelecionada.ItensPendencia,
+                NotaSelecionada.TemDevolucao,
+                NotaSelecionada.ItensDevolucao);
 
     public bool IsCarregando
     {
@@ -280,6 +283,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
         MensagemStatus = MensagemStatusComCopias(
             $"Nota {NotaSelecionada.NumNota}: amarelo, enviada para {detalhe.DestinoEnviado}. Continua nesta lista.",
             copias);
+        OnPropertyChanged(nameof(TextoPendenciaSelecionada));
         AplicarFiltroNotas();
     }
 
@@ -295,11 +299,38 @@ public sealed class ConferenciaViewModel : ViewModelBase
                 notas.Select(n => n.Id).ToList());
             foreach (var nota in notas)
             {
-                if (!pendencias.TryGetValue(nota.Id, out var pendencia))
+                if (!string.Equals(
+                        nota.StatusConferencia,
+                        StatusConferenciaValues.Amarelo,
+                        StringComparison.OrdinalIgnoreCase)
+                    || !pendencias.TryGetValue(nota.Id, out var pendencia))
                     continue;
                 nota.DestinoPendencia = pendencia.PessoaNome;
                 nota.EnviadoPorPendencia = pendencia.EnviadoPorNome;
-                nota.ItensPendencia = pendencia.ItensTexto;
+                nota.ItensPendencia = pendencia.ItensDetalhe;
+                nota.ObservacaoPendencia = pendencia.Observacao;
+            }
+
+            var devolucoes = await _repository.ObterItensDevolucaoPorNotasAsync(
+                notas.Select(n => n.Id).ToList());
+            foreach (var nota in notas)
+            {
+                if (!devolucoes.TryGetValue(nota.Id, out var itensDevolucao))
+                    continue;
+                nota.TemDevolucao = true;
+                nota.ItensDevolucao = itensDevolucao;
+            }
+
+            var comAlerta = await _repository.ListarNotasComAlertaItemAsync(DiasConferencia);
+            var idsAlerta = comAlerta
+                .Where(n => string.Equals(n.ApelidoLoja.Trim(), ApelidoLoja.Trim(), StringComparison.OrdinalIgnoreCase))
+                .Select(n => n.Id)
+                .ToHashSet();
+            var marcadas = notas.Where(n => idsAlerta.Contains(n.Id)).ToList();
+            foreach (var nota in notas)
+            {
+                nota.TemAlertaItem = marcadas.Any(marcada =>
+                    marcada.Id == nota.Id || UnificacaoNotasConferencia.MesmaIdentidade(marcada, nota));
             }
 
             Notas.Clear();
@@ -351,7 +382,10 @@ public sealed class ConferenciaViewModel : ViewModelBase
 
         var lista = UnificacaoNotasConferencia.UnificarMesmoStatus(query.ToList()).ToList();
         foreach (var visivel in lista)
+        {
             PendenciaConferenciaLeitura.CopiarDestinoParaVisivel(visivel, Notas);
+            PendenciaConferenciaLeitura.CopiarDevolucaoParaVisivel(visivel, Notas);
+        }
 
         NotasVisiveis.Clear();
         foreach (var nota in lista)
@@ -478,6 +512,9 @@ public sealed class ConferenciaViewModel : ViewModelBase
                 LimparPendenciaNaTela(NotaSelecionada);
                 AplicarRepinturaNaTela(janelaPreNota.NotasRepintadas);
                 var copiasVermelho = await ReplicarStatusNasCopiasAsync(NotaSelecionada, statusAnterior, novoStatus);
+                MarcarDevolucaoNaTela(
+                    NotaSelecionada,
+                    PendenciaConferenciaLeitura.TextoItensDetalhe(janelaPreNota.ItensGravados));
                 MensagemStatus = MensagemStatusComCopias(
                     $"Nota {NotaSelecionada.NumNota}: {StatusConferenciaValues.ObterDescricao(novoStatus)} (pre-nota gravada).",
                     copiasVermelho);
@@ -556,7 +593,8 @@ public sealed class ConferenciaViewModel : ViewModelBase
             NotaSelecionada.OrigemStatus = OrigemStatusValues.Manual;
             NotaSelecionada.DestinoPendencia = janela.PessoaDestino;
             NotaSelecionada.EnviadoPorPendencia = janela.EnviadoPorNome;
-            NotaSelecionada.ItensPendencia = janela.ItensEnviados;
+            NotaSelecionada.ItensPendencia = janela.ItensEnviadosDetalhe;
+            NotaSelecionada.ObservacaoPendencia = janela.ObservacaoEnviada;
             OnPropertyChanged(nameof(TextoPendenciaSelecionada));
             var copiasEnviadas = await ReplicarStatusNasCopiasAsync(
                 NotaSelecionada,
@@ -579,6 +617,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
         NotaSelecionada.DestinoPendencia = string.Empty;
         NotaSelecionada.EnviadoPorPendencia = string.Empty;
         NotaSelecionada.ItensPendencia = string.Empty;
+        NotaSelecionada.ObservacaoPendencia = string.Empty;
         OnPropertyChanged(nameof(TextoPendenciaSelecionada));
         var copias = await ReplicarStatusNasCopiasAsync(
             NotaSelecionada,
@@ -814,6 +853,28 @@ public sealed class ConferenciaViewModel : ViewModelBase
             nota.DestinoPendencia = string.Empty;
             nota.EnviadoPorPendencia = string.Empty;
             nota.ItensPendencia = string.Empty;
+            nota.ObservacaoPendencia = string.Empty;
+        }
+
+        OnPropertyChanged(nameof(TextoPendenciaSelecionada));
+    }
+
+    private void MarcarDevolucaoNaTela(NotaFiscal origem, string itens)
+    {
+        foreach (var nota in Notas)
+        {
+            var mesma = nota.Id == origem.Id || UnificacaoNotasConferencia.MesmaIdentidade(origem, nota);
+            if (!mesma)
+                continue;
+
+            var cor = nota.StatusConferencia?.Trim() ?? string.Empty;
+            var mostra = cor.Equals(StatusConferenciaValues.Vermelho, StringComparison.OrdinalIgnoreCase)
+                || cor.Equals(StatusConferenciaValues.Laranja, StringComparison.OrdinalIgnoreCase);
+            if (!mostra)
+                continue;
+
+            nota.TemDevolucao = true;
+            nota.ItensDevolucao = itens;
         }
 
         OnPropertyChanged(nameof(TextoPendenciaSelecionada));
@@ -829,6 +890,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
             nota.DestinoPendencia = string.Empty;
             nota.EnviadoPorPendencia = string.Empty;
             nota.ItensPendencia = string.Empty;
+            nota.ObservacaoPendencia = string.Empty;
         }
 
         OnPropertyChanged(nameof(TextoPendenciaSelecionada));
@@ -967,6 +1029,9 @@ public sealed class ConferenciaViewModel : ViewModelBase
                 nota.DestinoPendencia = marco.DestinoPendencia;
                 nota.EnviadoPorPendencia = marco.EnviadoPorPendencia;
                 nota.ItensPendencia = marco.ItensPendencia;
+                nota.ObservacaoPendencia = marco.ObservacaoPendencia;
+                nota.TemDevolucao = marco.TemDevolucao;
+                nota.ItensDevolucao = marco.ItensDevolucao;
             }
 
             var restaurada = Notas.FirstOrDefault(n => n.Id == passo.NotaId);
@@ -1012,6 +1077,9 @@ public sealed class ConferenciaViewModel : ViewModelBase
         public string DestinoPendencia { get; init; } = string.Empty;
         public string EnviadoPorPendencia { get; init; } = string.Empty;
         public string ItensPendencia { get; init; } = string.Empty;
+        public string ObservacaoPendencia { get; init; } = string.Empty;
+        public bool TemDevolucao { get; init; }
+        public string ItensDevolucao { get; init; } = string.Empty;
 
         public static MarcoNotaConferencia De(NotaFiscal nota) => new()
         {
@@ -1021,7 +1089,10 @@ public sealed class ConferenciaViewModel : ViewModelBase
             Observacao = nota.Observacao,
             DestinoPendencia = nota.DestinoPendencia,
             EnviadoPorPendencia = nota.EnviadoPorPendencia,
-            ItensPendencia = nota.ItensPendencia
+            ItensPendencia = nota.ItensPendencia,
+            ObservacaoPendencia = nota.ObservacaoPendencia,
+            TemDevolucao = nota.TemDevolucao,
+            ItensDevolucao = nota.ItensDevolucao
         };
 
         public bool Igual(NotaFiscal nota) =>
@@ -1030,6 +1101,9 @@ public sealed class ConferenciaViewModel : ViewModelBase
             && Observacao == nota.Observacao
             && DestinoPendencia == nota.DestinoPendencia
             && EnviadoPorPendencia == nota.EnviadoPorPendencia
-            && ItensPendencia == nota.ItensPendencia;
+            && ItensPendencia == nota.ItensPendencia
+            && ObservacaoPendencia == nota.ObservacaoPendencia
+            && TemDevolucao == nota.TemDevolucao
+            && ItensDevolucao == nota.ItensDevolucao;
     }
 }

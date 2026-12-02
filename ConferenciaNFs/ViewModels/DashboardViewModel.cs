@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
@@ -26,6 +27,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
     private bool _avisoPendenciaJaLeu;
     private bool _resolucaoJaLeu;
     private bool _avisoPendenciaEmCurso;
+    private DateTime _lembretePendenciaAbriuEm = DateTime.Now;
     private bool _isCarregando;
     private bool _estaSincronizando;
     private bool _estaVazio = true;
@@ -78,6 +80,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         PesquisarNotaCommand = new RelayCommand(PesquisarNota);
         PesquisarProdutoCommand = new RelayCommand(PesquisarProduto);
         ConsultaCmedCommand = new RelayCommand(AbrirConsultaCmed);
+        AlertasItemCommand = new RelayCommand(AbrirAlertasItem);
         ExportarTodasCommand = new AsyncRelayCommand(_ => ExportarTodasAsync(), _ => PodeExportarTodas);
         RecalcularHerancaDiaCommand = new AsyncRelayCommand(
             _ => RecalcularHerancaDiaAsync(),
@@ -85,7 +88,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         MigrarSqliteCommand = new AsyncRelayCommand(_ => MigrarSqliteAsync());
         PresetOntemCommand = new RelayCommand(_ => AplicarPresetOntem());
         PresetDesdeSabadoCommand = new RelayCommand(_ => AplicarPresetDesdeSabado());
-        PresetEmAbertoCommand = new AsyncRelayCommand(_ => AplicarPresetEmAbertoAsync());
+        PresetHojeCommand = new RelayCommand(_ => AplicarPresetHoje());
         BuscarAtualizacaoCommand = new AsyncRelayCommand(_ => BuscarAtualizacaoAsync());
 
         _ = InicializarAsync();
@@ -121,6 +124,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
             _resolucaoJaLeu = false;
             _pendenciasConhecidas.Clear();
             _resolucoesConhecidas.Clear();
+            _lembretePendenciaAbriuEm = DateTime.Now;
             _ = VerificarAvisosPendenciaAsync();
         }
     }
@@ -165,18 +169,6 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         IntervaloPronto
             ? $"{_totalPendencias} com pendências · {_totalNotasNovas} novas · {_totalNotas} notas"
             : string.Empty;
-
-    public int TotalNotasPeriodo => _totalNotas;
-
-    public int TotalComPendencia => _totalPendencias;
-
-    public int TotalNotasNovas => _totalNotasNovas;
-
-    public int TotalLojas => Lojas.Count;
-
-    public int LojasComAtencao => Lojas.Count(loja => loja.TemPendencias);
-
-    public bool TemLojasComAtencao => LojasComAtencao > 0;
 
     public bool IsCarregando
     {
@@ -345,12 +337,13 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
     public ICommand PesquisarNotaCommand { get; }
     public ICommand PesquisarProdutoCommand { get; }
     public ICommand ConsultaCmedCommand { get; }
+    public ICommand AlertasItemCommand { get; }
     public ICommand ExportarTodasCommand { get; }
     public ICommand RecalcularHerancaDiaCommand { get; }
     public ICommand MigrarSqliteCommand { get; }
     public ICommand PresetOntemCommand { get; }
     public ICommand PresetDesdeSabadoCommand { get; }
-    public ICommand PresetEmAbertoCommand { get; }
+    public ICommand PresetHojeCommand { get; }
     public ICommand BuscarAtualizacaoCommand { get; }
 
     public string VersaoInstalada => AppUpdateService.ObterVersaoInstalada();
@@ -395,20 +388,10 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
     private void AplicarPresetDesdeSabado()
         => DefinirIntervalo(DataCompraParser.UltimoSabado(DateTime.Today), DateTime.Today);
 
-    private async Task AplicarPresetEmAbertoAsync()
+    private void AplicarPresetHoje()
     {
         var hoje = DateTime.Today;
-        var inicioJanela = hoje.AddDays(-(DataCompraParser.MaxDiasIntervaloPadrao - 1));
-
-        var maisAntigo = await _repository.ObterDiaMaisAntigoComPendenciaAsync(inicioJanela, hoje);
-        if (maisAntigo is null)
-        {
-            MensagemStatus =
-                $"Nenhuma nota em aberto desde {DataCompraParser.Formatar(inicioJanela)}.";
-            return;
-        }
-
-        DefinirIntervalo(maisAntigo.Value, hoje);
+        DefinirIntervalo(hoje, hoje);
     }
 
     /// <summary>
@@ -645,6 +628,11 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
                 $"VSM {periodo}: {resultado.Inseridas} nova(s), " +
                 $"{resultado.Atualizadas} atualizada(s), {resultado.Lidas} lida(s)" +
                 $"{detalheIgnoradas}{detalheRelocadas}.";
+            if (resultado.AlertasItem.Count > 0)
+            {
+                AvisoPendenciaSom.Tocar();
+                AvisoPendenciaJanela.MostrarItens(resultado.AlertasItem);
+            }
         }
         catch (OperationCanceledException)
         {
@@ -733,11 +721,26 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
                     ref _resolucaoJaLeu);
             }
 
-            if (novas.Count > 0 || resolvidas.Count > 0)
+            var agora = DateTime.Now;
+            var lembrar = atuais.Count > 0
+                && LembretePendenciaComprador.DeveLembrar(
+                    agora,
+                    UltimoLembreteDaPessoa(pessoaId),
+                    _lembretePendenciaAbriuEm);
+
+            if (novas.Count > 0 || resolvidas.Count > 0 || lembrar)
             {
                 AvisoPendenciaSom.Tocar();
                 AvisoPendenciaJanela.Mostrar(novas);
                 AvisoPendenciaJanela.MostrarResolucoes(resolvidas);
+                if (lembrar)
+                {
+                    var linhas = atuais
+                        .Select(aviso => LembretePendenciaComprador.Texto(aviso, agora))
+                        .ToList();
+                    AvisoPendenciaJanela.MostrarLembrete(linhas);
+                    GravarLembretePendencia(pessoaId, agora);
+                }
             }
 
             await VerificarAvisosDevolucaoAsync(nomeNestePc);
@@ -750,6 +753,30 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         {
             _avisoPendenciaEmCurso = false;
         }
+    }
+
+    private static DateTime? UltimoLembreteDaPessoa(long pessoaId)
+    {
+        var dados = AppSettingsStore.Instance.Data;
+        if (dados.LembretePendenciaPessoaId != pessoaId)
+            return null;
+
+        return DateTime.TryParseExact(
+            dados.LembretePendenciaEm,
+            "yyyy-MM-dd HH:mm:ss",
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None,
+            out var data)
+            ? data
+            : null;
+    }
+
+    private static void GravarLembretePendencia(long pessoaId, DateTime agora)
+    {
+        var dados = AppSettingsStore.Instance.Data;
+        dados.LembretePendenciaPessoaId = pessoaId;
+        dados.LembretePendenciaEm = agora.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+        AppSettingsStore.Instance.Salvar();
     }
 
     private async Task VerificarAvisosDevolucaoAsync(string? nomeNestePc)
@@ -825,6 +852,8 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
 
             var lojas = await _repository.ObterPendenciasPorLojaAsync(dias, cancellationToken);
             var resumo = await _repository.ObterResumoDiaAsync(dias, cancellationToken);
+            var notasComAlerta = await _repository.ListarNotasComAlertaItemAsync(dias, cancellationToken);
+            MarcarAlertasNasLojas(lojas, notasComAlerta);
 
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -1041,12 +1070,21 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         _totalNotas = resumo.TotalNotas;
         OnPropertyChanged(nameof(TituloPagina));
         OnPropertyChanged(nameof(ResumoPagina));
-        OnPropertyChanged(nameof(TotalNotasPeriodo));
-        OnPropertyChanged(nameof(TotalComPendencia));
-        OnPropertyChanged(nameof(TotalNotasNovas));
-        OnPropertyChanged(nameof(TotalLojas));
-        OnPropertyChanged(nameof(LojasComAtencao));
-        OnPropertyChanged(nameof(TemLojasComAtencao));
+    }
+
+    private static void MarcarAlertasNasLojas(
+        IReadOnlyList<LojaPendencia> lojas,
+        IReadOnlyList<NotaPorCodCompra> notasComAlerta)
+    {
+        var porLoja = notasComAlerta
+            .GroupBy(n => n.ApelidoLoja.Trim(), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(
+                g => g.Key,
+                g => g.Select(n => n.Id).Distinct().Count(),
+                StringComparer.OrdinalIgnoreCase);
+
+        foreach (var loja in lojas)
+            loja.QtdAlertasItem = porLoja.TryGetValue(loja.ApelidoLoja.Trim(), out var quantidade) ? quantidade : 0;
     }
 
     private void AtualizarComandosDoDia()
@@ -1344,6 +1382,15 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
     private void AbrirConsultaCmed(object? parameter)
     {
         var janela = new ConsultaCmedWindow(_repository)
+        {
+            Owner = Application.Current.MainWindow
+        };
+        janela.ShowDialog();
+    }
+
+    private void AbrirAlertasItem(object? parameter)
+    {
+        var janela = new AlertasItemWindow(_repository)
         {
             Owner = Application.Current.MainWindow
         };

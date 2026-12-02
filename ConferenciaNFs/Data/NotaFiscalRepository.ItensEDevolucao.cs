@@ -429,6 +429,67 @@ public sealed partial class NotaFiscalRepository
                 }).ToList());
     }
 
+    /// <summary>
+    /// Devolução da nota ou de outra cópia da mesma identidade.
+    /// A chave é o id pedido. Texto vazio significa devolução sem produto gravado.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<long, string>> ObterItensDevolucaoPorNotasAsync(
+        IReadOnlyList<long> notaFiscalIds,
+        CancellationToken cancellationToken = default)
+    {
+        if (notaFiscalIds.Count == 0)
+            return new Dictionary<long, string>();
+
+        await using var connection = CriarConexao();
+        await connection.OpenAsync(cancellationToken);
+
+        var linhas = (await connection.QueryAsync<DevolucaoFaixaLinha>(new CommandDefinition(
+            $"""
+            SELECT
+                n.Id AS NotaPedidoId,
+                i.Sequencia,
+                i.CodProd,
+                i.NomeProd,
+                i.Quantidade,
+                i.Motivo
+            FROM NotasFiscais n
+            INNER JOIN NotasFiscais n2 ON {SqlMesmaIdentidadeNotas}
+            INNER JOIN Devolucoes d ON d.NotaFiscalId = n2.Id
+            LEFT JOIN DevolucaoItens i ON i.DevolucaoId = d.Id
+            WHERE n.Id = ANY(@Ids)
+            ORDER BY n.Id, i.Sequencia
+            """,
+            new { Ids = notaFiscalIds.Distinct().ToArray() },
+            cancellationToken: cancellationToken))).AsList();
+
+        return linhas
+            .GroupBy(l => l.NotaPedidoId)
+            .ToDictionary(
+                g => g.Key,
+                g => PendenciaConferenciaLeitura.TextoItensDetalhe(
+                    g.Where(l => l.Sequencia.HasValue)
+                        .GroupBy(l => (l.Sequencia, l.CodProd, l.NomeProd, l.Quantidade, l.Motivo))
+                        .Select(l => l.First())
+                        .Select(l => new DevolucaoItemPreNota
+                        {
+                            Sequencia = l.Sequencia ?? 0,
+                            CodProd = l.CodProd,
+                            NomeProd = l.NomeProd,
+                            Quantidade = l.Quantidade,
+                            Motivo = l.Motivo
+                        })));
+    }
+
+    private sealed class DevolucaoFaixaLinha
+    {
+        public long NotaPedidoId { get; set; }
+        public int? Sequencia { get; set; }
+        public int CodProd { get; set; }
+        public string NomeProd { get; set; } = string.Empty;
+        public decimal Quantidade { get; set; }
+        public string Motivo { get; set; } = string.Empty;
+    }
+
     private sealed class DevolucaoItemLinhaBanco
     {
         public long DevolucaoId { get; set; }

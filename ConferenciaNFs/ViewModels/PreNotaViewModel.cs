@@ -69,6 +69,8 @@ public sealed class PreNotaViewModel : ViewModelBase
 
     public IReadOnlyList<long> NotasRepintadas { get; private set; } = [];
 
+    public IReadOnlyList<DevolucaoItemPreNota> ItensGravados { get; private set; } = [];
+
     public bool PodeEditar =>
         _modo == PreNotaModo.Criacao
         || (_modo == PreNotaModo.ConfirmacaoFila && _devolucao?.PodeConcluir == true);
@@ -409,6 +411,7 @@ public sealed class PreNotaViewModel : ViewModelBase
         {
             IsCarregando = true;
             var escolhidos = Linhas.Where(l => l.Selecionado).Select(l => l.ParaGravacao()).ToList();
+            ItensGravados = escolhidos;
             if (_modo == PreNotaModo.ConfirmacaoFila)
             {
                 if (_devolucao is null)

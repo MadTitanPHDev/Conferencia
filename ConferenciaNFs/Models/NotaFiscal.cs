@@ -8,9 +8,13 @@ public class NotaFiscal : INotifyPropertyChanged
 {
     private string _statusConferencia = StatusConferenciaValues.Pendente;
     private string _observacao = string.Empty;
+    private string _observacaoPendencia = string.Empty;
     private string _destinoPendencia = string.Empty;
     private string _enviadoPorPendencia = string.Empty;
     private string _itensPendencia = string.Empty;
+    private bool _temDevolucao;
+    private string _itensDevolucao = string.Empty;
+    private bool _temAlertaItem;
 
     public long Id { get; set; }
     public string ApelidoLoja { get; set; } = string.Empty;
@@ -55,8 +59,29 @@ public class NotaFiscal : INotifyPropertyChanged
 
             _observacao = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(ObservacaoExibida));
         }
     }
+
+    /// <summary>
+    /// Texto da pendência aberta, só para a lista. Não é a observação gravada na nota.
+    /// </summary>
+    public string ObservacaoPendencia
+    {
+        get => _observacaoPendencia;
+        set
+        {
+            if (_observacaoPendencia == value)
+                return;
+
+            _observacaoPendencia = value ?? string.Empty;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(ObservacaoExibida));
+        }
+    }
+
+    public string ObservacaoExibida =>
+        PendenciaConferenciaLeitura.ObservacaoParaExibir(_observacao, _observacaoPendencia);
 
     /// <summary>
     /// Pessoa da pendência aberta. Vazio quando o amarelo é só da conferência.
@@ -71,8 +96,11 @@ public class NotaFiscal : INotifyPropertyChanged
 
             _destinoPendencia = value ?? string.Empty;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(TextoPara));
         }
     }
+
+    public string TextoPara => PendenciaConferenciaLeitura.RotuloAguardando(_destinoPendencia);
 
     public string EnviadoPorPendencia
     {
@@ -96,6 +124,51 @@ public class NotaFiscal : INotifyPropertyChanged
                 return;
 
             _itensPendencia = value ?? string.Empty;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>
+    /// A nota, ou outra cópia da mesma identidade, tem devolução gravada.
+    /// </summary>
+    public bool TemDevolucao
+    {
+        get => _temDevolucao;
+        set
+        {
+            if (_temDevolucao == value)
+                return;
+
+            _temDevolucao = value;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>
+    /// Itens da devolução, já no formato da faixa. Vazio quando a devolução não tem produto.
+    /// </summary>
+    public string ItensDevolucao
+    {
+        get => _itensDevolucao;
+        set
+        {
+            if (_itensDevolucao == value)
+                return;
+
+            _itensDevolucao = value ?? string.Empty;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool TemAlertaItem
+    {
+        get => _temAlertaItem;
+        set
+        {
+            if (_temAlertaItem == value)
+                return;
+
+            _temAlertaItem = value;
             OnPropertyChanged();
         }
     }

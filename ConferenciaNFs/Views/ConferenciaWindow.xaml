@@ -195,6 +195,20 @@
                       MouseDoubleClick="GrdNotas_MouseDoubleClick">
 
                 <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="" Width="28" IsReadOnly="True">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Width="16"
+                                        Height="16"
+                                        CornerRadius="8"
+                                        Background="#7C3AED"
+                                        ToolTip="Item vigiado nesta nota"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Visibility="{Binding TemAlertaItem, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Dia" Binding="{Binding DiaConferencia}" Width="82"/>
                     <DataGridTextColumn Header="Nota" Binding="{Binding NumNota}" Width="86">
                         <DataGridTextColumn.ElementStyle>
@@ -211,8 +225,8 @@
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Observação" Binding="{Binding Observacao}" Width="120" MinWidth="70"/>
-                    <DataGridTextColumn Header="Para" Binding="{Binding DestinoPendencia}" Width="110" MinWidth="70"/>
+                    <DataGridTextColumn Header="Observação" Binding="{Binding ObservacaoExibida}" Width="140" MinWidth="80"/>
+                    <DataGridTextColumn Header="Para" Binding="{Binding TextoPara}" Width="150" MinWidth="110"/>
                 </DataGrid.Columns>
 
                 <DataGrid.RowStyle>
@@ -240,6 +254,11 @@
                             <DataTrigger Binding="{Binding StatusConferencia}" Value="Azul">
                                 <Setter Property="Background" Value="#2F75B5"/>
                                 <Setter Property="Foreground" Value="White"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding TemAlertaItem}" Value="True">
+                                <Setter Property="BorderBrush" Value="#7C3AED"/>
+                                <Setter Property="BorderThickness" Value="5,0,0,0"/>
+                                <Setter Property="ToolTip" Value="Item vigiado nesta nota"/>
                             </DataTrigger>
 
                             <!-- Seleção: mantém contraste legível por status. -->

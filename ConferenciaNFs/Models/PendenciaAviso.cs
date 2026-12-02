@@ -7,4 +7,7 @@ public sealed class PendenciaAviso
     public string ApelidoLoja { get; set; } = string.Empty;
     public string EnviadoPorNome { get; set; } = string.Empty;
     public string StatusPendencia { get; set; } = string.Empty;
+    public string DataEmissao { get; set; } = string.Empty;
+    public int? PrazoDevolucaoDias { get; set; }
+    public bool RastrearPrazo { get; set; }
 }

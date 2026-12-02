@@ -70,6 +70,83 @@ public static class PlanilhaDevolucaoGoogle
         return CruzamentoPlanilhaDevolucao.Unir(fontes);
     }
 
+    public static async Task<IReadOnlyDictionary<int, Dictionary<string, List<string>>>?> LerColunaEDasPlanilhasAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var novDez = await LerColunaEPorLojaAsync(PlanilhaId, cancellationToken);
+        var setOut = await LerColunaEPorLojaAsync(PlanilhaIdSetOut, cancellationToken);
+        if (novDez is null && setOut is null)
+            return null;
+
+        var fontes = new List<IReadOnlyDictionary<int, Dictionary<string, List<string>>>>();
+        if (novDez is not null)
+            fontes.Add(novDez);
+        if (setOut is not null)
+            fontes.Add(setOut);
+        return CruzamentoPlanilhaDevolucao.UnirColunaE(fontes);
+    }
+
+    public static async Task<IReadOnlyDictionary<int, Dictionary<string, List<string>>>?> LerColunaEPorLojaAsync(
+        string planilhaId,
+        CancellationToken cancellationToken = default)
+    {
+        var chave = EncontrarChave();
+        if (chave is null)
+            return null;
+
+        var token = await ObterTokenAsync(chave, cancellationToken);
+        if (token is null)
+            return null;
+
+        using var metaPedido = new HttpRequestMessage(
+            HttpMethod.Get,
+            $"https://sheets.googleapis.com/v4/spreadsheets/{planilhaId}?fields=sheets.properties.title");
+        metaPedido.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var metaResposta = await Http.SendAsync(metaPedido, cancellationToken);
+        if (!metaResposta.IsSuccessStatusCode)
+            return null;
+
+        using var meta = JsonDocument.Parse(await metaResposta.Content.ReadAsStringAsync(cancellationToken));
+        var abas = meta.RootElement.GetProperty("sheets").EnumerateArray()
+            .Select(aba => aba.GetProperty("properties").GetProperty("title").GetString() ?? string.Empty)
+            .Where(titulo => titulo.Length > 0)
+            .ToList();
+        if (abas.Count == 0)
+            return null;
+
+        var consulta = string.Join("&", abas.Select(aba =>
+            "ranges=" + Uri.EscapeDataString($"'{aba.Replace("'", "''")}'!A:E")));
+        using var valoresPedido = new HttpRequestMessage(
+            HttpMethod.Get,
+            $"https://sheets.googleapis.com/v4/spreadsheets/{planilhaId}/values:batchGet?{consulta}");
+        valoresPedido.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        using var valoresResposta = await Http.SendAsync(valoresPedido, cancellationToken);
+        if (!valoresResposta.IsSuccessStatusCode)
+            return null;
+
+        using var valores = JsonDocument.Parse(await valoresResposta.Content.ReadAsStringAsync(cancellationToken));
+        var lidas = new List<(string Aba, IEnumerable<(string ColunaA, string ColunaE)> Linhas)>();
+        var faixas = valores.RootElement.GetProperty("valueRanges").EnumerateArray().ToList();
+        for (var i = 0; i < abas.Count && i < faixas.Count; i++)
+        {
+            var linhas = new List<(string, string)>();
+            if (faixas[i].TryGetProperty("values", out var grade))
+            {
+                foreach (var linha in grade.EnumerateArray())
+                {
+                    if (linha.GetArrayLength() == 0)
+                        continue;
+                    var colunaE = linha.GetArrayLength() >= 5 ? linha[4].ToString() : string.Empty;
+                    linhas.Add((linha[0].ToString(), colunaE));
+                }
+            }
+
+            lidas.Add((abas[i], linhas));
+        }
+
+        return CruzamentoPlanilhaDevolucao.IndexarColunaE(lidas);
+    }
+
     public static async Task<IReadOnlyDictionary<int, HashSet<string>>?> LerNumerosPorLojaAsync(
         string planilhaId,
         CancellationToken cancellationToken = default)

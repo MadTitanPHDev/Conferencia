@@ -22,20 +22,25 @@ public static class ComparacaoPedidoNota
     {
         var descNota = PercentualDesconto(item.ValorItem, item.DescontoNota);
         var precoTotalNota = item.PrecoUnitarioNota * item.QtdNota;
-        var qtdPedido = item.TemPedido ? item.QtdAtendida : 0m;
+        var qtdPedido = !item.TemPedido
+            ? 0m
+            : item.AtendidaInformada ? item.QtdAtendida : item.QtdPedida;
         var precoUnitPedido = item.TemPedido ? item.PrecoUnitarioPedido : 0m;
         var descPedido = item.TemPedido ? item.DescontoPedido : 0m;
-        var precoTotalPedido = precoUnitPedido * (qtdPedido > 0 ? qtdPedido : item.QtdPedida);
+        var precoTotalPedido = precoUnitPedido * qtdPedido;
 
         return new ComparacaoPedidoExibicao
         {
             Situacao = item.TemPedido
-                ? Situacao(item.QtdNota, item.QtdAtendida, item.QtdPedida)
+                ? Situacao(item.QtdNota, qtdPedido, qtdPedido)
                 : "Não solicitado",
             QtdNota = Numero(item.QtdNota),
             QtdPedido = item.TemPedido ? Numero(qtdPedido) : "—",
             DifQtd = item.TemPedido ? Numero(item.QtdNota - qtdPedido) : "—",
             DifQtdAlerta = item.TemPedido && item.QtdNota != qtdPedido,
+            Pedidos = string.IsNullOrWhiteSpace(item.NumerosPedido)
+                ? "Sem pedido ligado"
+                : $"Pedido {item.NumerosPedido}",
             PrecoTotalNota = Dinheiro(precoTotalNota),
             PrecoTotalPedido = item.TemPedido ? Dinheiro(precoTotalPedido) : "—",
             DifPrecoTotal = item.TemPedido ? Dinheiro(precoTotalNota - precoTotalPedido) : "—",
@@ -86,6 +91,7 @@ public static class ComparacaoPedidoNota
 public sealed class ComparacaoPedidoExibicao
 {
     public string Situacao { get; init; } = "—";
+    public string Pedidos { get; init; } = "Sem pedido ligado";
     public string QtdNota { get; init; } = "—";
     public string QtdPedido { get; init; } = "—";
     public string DifQtd { get; init; } = "—";

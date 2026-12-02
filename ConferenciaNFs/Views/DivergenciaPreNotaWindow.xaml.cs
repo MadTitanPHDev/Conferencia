@@ -36,6 +36,12 @@ public partial class DivergenciaPreNotaWindow : Window
     public string ItensEnviados =>
         DataContext is DivergenciaPreNotaViewModel vm ? vm.ItensEnviados : string.Empty;
 
+    public string ItensEnviadosDetalhe =>
+        DataContext is DivergenciaPreNotaViewModel vm ? vm.ItensEnviadosDetalhe : string.Empty;
+
+    public string ObservacaoEnviada =>
+        DataContext is DivergenciaPreNotaViewModel vm ? vm.ObservacaoEnviada : string.Empty;
+
     public string MensagemResultado =>
         DataContext is DivergenciaPreNotaViewModel vm ? vm.MensagemResultado : string.Empty;
 

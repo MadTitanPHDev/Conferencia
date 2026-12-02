@@ -179,6 +179,7 @@ public sealed partial class NotaFiscalRepository
         AplicarLimpezaDevolucoesAnterioresAoCorte(connection);
         InicializarTabelaPrecos(connection);
         InicializarTabelaCmed(connection);
+        InicializarTabelaAlertaItem(connection);
         CorrigirNotasLojasVsm2a5(connection);
         AplicarRepinturaAmareloHerdadoExistente(connection);
     }
@@ -2347,42 +2348,6 @@ public sealed partial class NotaFiscalRepository
         }
 
         return chaves;
-    }
-
-    /// <summary>
-    /// Dia mais antigo da janela que ainda tem nota pendente, ou null se nao houver nada em aberto.
-    /// Usado pelo atalho "Em aberto", que assim cobre feriado sem precisar de calendario.
-    /// </summary>
-    public async Task<DateTime?> ObterDiaMaisAntigoComPendenciaAsync(
-        DateTime inicioJanela,
-        DateTime fimJanela,
-        CancellationToken cancellationToken = default)
-    {
-        var dias = DataCompraParser.EnumerarDias(inicioJanela, fimJanela);
-        var variantes = DataCompraParser.VariantesTextuais(dias);
-
-        await using var connection = CriarConexao();
-        await connection.OpenAsync(cancellationToken);
-
-        var comPendencia = await connection.QueryAsync<string>(new CommandDefinition("""
-            SELECT DISTINCT DiaConferencia
-            FROM NotasFiscais
-            WHERE StatusConferencia IN (@StatusPendente, @StatusAmarelo)
-              AND DiaConferencia = ANY(@Variantes)
-            """, new
-        {
-            StatusPendente = StatusConferenciaValues.Pendente,
-            StatusAmarelo = StatusConferenciaValues.Amarelo,
-            Variantes = variantes
-        }, cancellationToken: cancellationToken));
-
-        var datas = comPendencia
-            .Select(DataCompraParser.TentarConverter)
-            .Where(d => d.HasValue)
-            .Select(d => d!.Value.Date)
-            .ToList();
-
-        return datas.Count == 0 ? null : datas.Min();
     }
 
     public Task<IReadOnlyList<LojaPendencia>> ObterPendenciasPorLojaAsync(

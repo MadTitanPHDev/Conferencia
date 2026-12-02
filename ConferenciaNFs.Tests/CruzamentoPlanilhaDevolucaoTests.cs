@@ -88,4 +88,24 @@ public class CruzamentoPlanilhaDevolucaoTests
 
         Assert.Equal(2, total);
     }
+
+    [Fact]
+    public void ClassificarColunaE_VaziaContinuaPendente()
+    {
+        var planilha = CruzamentoPlanilhaDevolucao.IndexarColunaE(
+        [
+            ("PEREIRA BARRETO (36)", new (string, string)[] { ("807574", ""), ("135489", "01/12/2026") })
+        ]);
+
+        var vazia = CruzamentoPlanilhaDevolucao.ClassificarColunaE(36, "807574", planilha);
+        var feita = CruzamentoPlanilhaDevolucao.ClassificarColunaE(36, "0135489", planilha);
+        var fora = CruzamentoPlanilhaDevolucao.ClassificarColunaE(36, "999999", planilha);
+
+        Assert.True(vazia.Encontrada);
+        Assert.True(vazia.ColunaEVazia);
+        Assert.True(feita.Encontrada);
+        Assert.False(feita.ColunaEVazia);
+        Assert.Equal("01/12/2026", feita.TextoE);
+        Assert.False(fora.Encontrada);
+    }
 }

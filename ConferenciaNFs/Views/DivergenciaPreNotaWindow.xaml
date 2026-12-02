@@ -221,6 +221,11 @@
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource Brush.TextPrimary}"
                                TextWrapping="Wrap"
+                               Margin="0,0,0,2"/>
+                    <TextBlock Text="{Binding LinhaSelecionada.Comparacao.Pedidos}"
+                               FontSize="11"
+                               Foreground="{DynamicResource Brush.TextSecondary}"
+                               TextWrapping="Wrap"
                                Margin="0,0,0,6"/>
                     <Grid Margin="0,0,0,12">
                         <Grid.ColumnDefinitions>

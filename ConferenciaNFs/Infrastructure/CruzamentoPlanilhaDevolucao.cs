@@ -62,6 +62,100 @@ public static partial class CruzamentoPlanilhaDevolucao
         return dia >= InicioPeriodo && dia <= FimPeriodo;
     }
 
+    /// <summary>
+    /// Número na coluna A com a coluna E da mesma linha. E vazia significa que a nota ainda não foi feita.
+    /// </summary>
+    public readonly record struct SituacaoColunaE(bool Encontrada, bool ColunaEVazia, string TextoE);
+
+    public static IReadOnlyDictionary<int, Dictionary<string, List<string>>> IndexarColunaE(
+        IEnumerable<(string Aba, IEnumerable<(string ColunaA, string ColunaE)> Linhas)> abas)
+    {
+        var indice = new Dictionary<int, Dictionary<string, List<string>>>();
+        foreach (var (aba, linhas) in abas)
+        {
+            var codigo = CodLojaDaAba(aba);
+            if (codigo is null)
+                continue;
+
+            if (!indice.TryGetValue(codigo.Value, out var notas))
+            {
+                notas = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+                indice[codigo.Value] = notas;
+            }
+
+            foreach (var (colunaA, colunaE) in linhas)
+            {
+                var chave = ChaveNumero(colunaA);
+                if (chave.Length == 0)
+                    continue;
+
+                if (!notas.TryGetValue(chave, out var valores))
+                {
+                    valores = [];
+                    notas[chave] = valores;
+                }
+
+                valores.Add((colunaE ?? string.Empty).Trim());
+            }
+        }
+
+        return indice;
+    }
+
+    public static IReadOnlyDictionary<int, Dictionary<string, List<string>>> UnirColunaE(
+        IEnumerable<IReadOnlyDictionary<int, Dictionary<string, List<string>>>> planilhas)
+    {
+        var uniao = new Dictionary<int, Dictionary<string, List<string>>>();
+        foreach (var planilha in planilhas)
+        {
+            foreach (var (loja, notas) in planilha)
+            {
+                if (!uniao.TryGetValue(loja, out var destino))
+                {
+                    destino = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+                    uniao[loja] = destino;
+                }
+
+                foreach (var (numero, valores) in notas)
+                {
+                    if (!destino.TryGetValue(numero, out var lista))
+                    {
+                        lista = [];
+                        destino[numero] = lista;
+                    }
+
+                    lista.AddRange(valores);
+                }
+            }
+        }
+
+        return uniao;
+    }
+
+    public static SituacaoColunaE ClassificarColunaE(
+        int? codigoLoja,
+        string? numNota,
+        IReadOnlyDictionary<int, Dictionary<string, List<string>>> planilha)
+    {
+        var numero = ChaveNumero(numNota);
+        if (codigoLoja is null
+            || numero.Length == 0
+            || !planilha.TryGetValue(codigoLoja.Value, out var notas)
+            || !notas.TryGetValue(numero, out var valores)
+            || valores.Count == 0)
+            return new SituacaoColunaE(false, false, string.Empty);
+
+        var preenchidos = valores
+            .Where(valor => !string.IsNullOrWhiteSpace(valor))
+            .Select(valor => valor.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        return new SituacaoColunaE(
+            true,
+            valores.Any(valor => string.IsNullOrWhiteSpace(valor)),
+            string.Join("; ", preenchidos));
+    }
+
     public static IReadOnlyDictionary<int, HashSet<string>> IndexarAbas(
         IEnumerable<(string Aba, IEnumerable<string> ColunaA)> abas)
     {

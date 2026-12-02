@@ -75,6 +75,8 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
     public bool Confirmou => _confirmou;
     public string PessoaDestino { get; private set; } = string.Empty;
     public string ItensEnviados { get; private set; } = string.Empty;
+    public string ItensEnviadosDetalhe { get; private set; } = string.Empty;
+    public string ObservacaoEnviada { get; private set; } = string.Empty;
     public Action? Fechar { get; set; }
 
     public string Titulo => $"Divergência · {_nota.NumNota} · {_nota.ApelidoLoja}";
@@ -593,6 +595,8 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
                     escolhidos);
                 PessoaDestino = PessoaSelecionada.Nome;
                 ItensEnviados = PendenciaConferenciaLeitura.TextoItens(escolhidos);
+                ItensEnviadosDetalhe = PendenciaConferenciaLeitura.TextoItensDetalhe(escolhidos);
+                ObservacaoEnviada = Observacao.Trim();
             }
             else
             {
@@ -610,8 +614,12 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
                 }
 
                 PessoaDestino = string.Join(", ", grupos.Select(g => g.First().CompradorNome).Distinct());
-                ItensEnviados = PendenciaConferenciaLeitura.TextoItens(
-                    Linhas.Where(l => l.CompradorId > 0).Select(l => l.ParaGravacao()));
+                var enviados = Linhas.Where(l => l.CompradorId > 0).Select(l => l.ParaGravacao()).ToList();
+                ItensEnviados = PendenciaConferenciaLeitura.TextoItens(enviados);
+                ItensEnviadosDetalhe = PendenciaConferenciaLeitura.TextoItensDetalhe(enviados);
+                ObservacaoEnviada = string.Join(
+                    " | ",
+                    enviados.Select(i => (i.Motivo ?? string.Empty).Trim()).Where(m => m.Length > 0).Distinct());
             }
 
             _confirmou = true;

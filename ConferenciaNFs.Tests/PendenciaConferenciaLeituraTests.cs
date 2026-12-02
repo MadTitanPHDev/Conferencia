@@ -70,12 +70,127 @@ public class PendenciaConferenciaLeituraTests
         copia.DestinoPendencia = "Maria";
         copia.EnviadoPorPendencia = "Paulo";
         copia.ItensPendencia = "Creme";
+        copia.ObservacaoPendencia = "mais caro";
 
         PendenciaConferenciaLeitura.CopiarDestinoParaVisivel(visivel, [copia, visivel]);
 
         Assert.Equal("Maria", visivel.DestinoPendencia);
         Assert.Equal("Paulo", visivel.EnviadoPorPendencia);
         Assert.Equal("Creme", visivel.ItensPendencia);
+        Assert.Equal("mais caro", visivel.ObservacaoPendencia);
+    }
+
+    [Fact]
+    public void TextoItensDetalhe_IncluiQuantidadeEMotivo()
+    {
+        var texto = PendenciaConferenciaLeitura.TextoItensDetalhe(
+        [
+            new PendenciaCompraItem
+            {
+                Sequencia = 2,
+                NomeProd = "Zoloft",
+                Quantidade = 1.5m,
+                Motivo = "preco"
+            },
+            new PendenciaCompraItem
+            {
+                Sequencia = 1,
+                NomeProd = "Atensina",
+                Quantidade = 2m,
+                Motivo = "  "
+            }
+        ]);
+
+        Assert.Equal("Atensina · qtd 2; Zoloft · qtd 1,5 · preco", texto);
+    }
+
+    [Fact]
+    public void TextoFaixa_AmareloEnviadoMostraItem()
+    {
+        var texto = PendenciaConferenciaLeitura.TextoFaixa(
+            StatusConferenciaValues.Amarelo,
+            "Mayara",
+            "Atensina · qtd 2 · preco",
+            temDevolucao: false,
+            itensDevolucao: string.Empty);
+
+        Assert.Equal("Aguardando Mayara: Atensina · qtd 2 · preco", texto);
+    }
+
+    [Fact]
+    public void ObservacaoParaExibir_UsaAPendenciaQuandoANotaEstaVazia()
+    {
+        Assert.Equal(
+            "mais caro",
+            PendenciaConferenciaLeitura.ObservacaoParaExibir("  ", "mais caro"));
+        Assert.Equal(
+            "PBM",
+            PendenciaConferenciaLeitura.ObservacaoParaExibir("PBM", "mais caro"));
+        Assert.Equal(
+            "sem pedido é do Rafa",
+            PendenciaConferenciaLeitura.ObservacaoParaExibir(string.Empty, "sem pedido\n\né do Rafa"));
+    }
+
+    [Fact]
+    public void RotuloAguardando_IncluiOComprador()
+    {
+        Assert.Equal("Aguardando Hillary", PendenciaConferenciaLeitura.RotuloAguardando("Hillary"));
+        Assert.Equal(string.Empty, PendenciaConferenciaLeitura.RotuloAguardando("  "));
+    }
+
+    [Fact]
+    public void TextoFaixa_AmareloSemEnvioFicaVazio()
+    {
+        var texto = PendenciaConferenciaLeitura.TextoFaixa(
+            StatusConferenciaValues.Amarelo,
+            string.Empty,
+            string.Empty,
+            temDevolucao: false,
+            itensDevolucao: string.Empty);
+
+        Assert.Equal(string.Empty, texto);
+    }
+
+    [Fact]
+    public void TextoFaixa_DevolucaoMostraItem()
+    {
+        var texto = PendenciaConferenciaLeitura.TextoFaixa(
+            StatusConferenciaValues.Vermelho,
+            string.Empty,
+            string.Empty,
+            temDevolucao: true,
+            itensDevolucao: "Neomicina · qtd 11 · avaria");
+
+        Assert.Equal("Devolução: Neomicina · qtd 11 · avaria", texto);
+    }
+
+    [Fact]
+    public void TextoFaixa_DevolucaoSemItemAvisa()
+    {
+        var texto = PendenciaConferenciaLeitura.TextoFaixa(
+            StatusConferenciaValues.Laranja,
+            string.Empty,
+            string.Empty,
+            temDevolucao: true,
+            itensDevolucao: string.Empty);
+
+        Assert.Equal("Devolução sem item gravado.", texto);
+    }
+
+    [Fact]
+    public void CopiarDevolucao_LaranjaRecebeItensDaCopia()
+    {
+        var visivel = Nota(2, "26/10/2026");
+        visivel.StatusConferencia = StatusConferenciaValues.Laranja;
+        var dona = Nota(1, "24/10/2026");
+        dona.StatusConferencia = StatusConferenciaValues.Vermelho;
+        dona.TemDevolucao = true;
+        dona.ItensDevolucao = "Creme · qtd 1 · avaria";
+
+        PendenciaConferenciaLeitura.CopiarDevolucaoParaVisivel(visivel, [dona, visivel]);
+
+        Assert.True(visivel.TemDevolucao);
+        Assert.Equal("Creme · qtd 1 · avaria", visivel.ItensDevolucao);
     }
 
     [Fact]

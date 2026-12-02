@@ -474,14 +474,18 @@ public sealed partial class NotaFiscalRepository
         await connection.OpenAsync(cancellationToken);
 
         var linhas = await connection.QueryAsync<PendenciaAviso>(new CommandDefinition(
-            """
+            $"""
             SELECT
                 p.Id,
                 n.NumNota,
                 n.ApelidoLoja,
-                p.EnviadoPorNome
+                p.EnviadoPorNome,
+                n.DataEmissao,
+                dist.PrazoDevolucaoDias,
+                COALESCE(dist.RastrearPrazo, FALSE) AS RastrearPrazo
             FROM PendenciasCompra p
             INNER JOIN NotasFiscais n ON n.Id = p.NotaFiscalId
+            {SqlJoinDistribuidoraPorCnpj}
             WHERE p.StatusPendencia = @Aberta
               AND p.PessoaId = @PessoaId
             ORDER BY p.Id
@@ -705,7 +709,7 @@ public sealed partial class NotaFiscalRepository
             $"""
             SELECT
                 p.Id,
-                p.NotaFiscalId,
+                n.Id AS NotaFiscalId,
                 pe.Nome AS PessoaNome,
                 p.EnviadoPorNome,
                 n.ApelidoLoja,
@@ -717,12 +721,13 @@ public sealed partial class NotaFiscalRepository
                 p.StatusPendencia,
                 p.CriadaEm,
                 p.RespondidaEm
-            FROM PendenciasCompra p
-            INNER JOIN NotasFiscais n ON n.Id = p.NotaFiscalId
+            FROM NotasFiscais n
+            INNER JOIN NotasFiscais n2 ON {SqlMesmaIdentidadeNotas}
+            INNER JOIN PendenciasCompra p ON p.NotaFiscalId = n2.Id
             INNER JOIN Pessoas pe ON pe.Id = p.PessoaId
             {SqlJoinDistribuidoraPorCnpj}
             WHERE p.StatusPendencia = @Aberta
-              AND p.NotaFiscalId = ANY(@Ids)
+              AND n.Id = ANY(@Ids)
             """,
             new
             {
@@ -740,6 +745,17 @@ public sealed partial class NotaFiscalRepository
                 principal.PessoaNome = string.Join(" · ", g.Select(p => p.PessoaNome).Distinct());
                 var enviados = g.Select(p => p.EnviadoPorNome).Where(n => !string.IsNullOrWhiteSpace(n)).Distinct();
                 principal.EnviadoPorNome = string.Join(" · ", enviados);
+                principal.ItensDetalhe = string.Join(
+                    "; ",
+                    g.OrderBy(p => p.Id)
+                        .Select(p => p.ItensDetalhe)
+                        .Where(t => !string.IsNullOrWhiteSpace(t))
+                        .Distinct());
+                principal.Observacao = string.Join(
+                    " | ",
+                    g.Select(p => (p.Observacao ?? string.Empty).Trim())
+                        .Where(t => t.Length > 0)
+                        .Distinct());
                 return principal;
             });
     }
@@ -765,9 +781,16 @@ public sealed partial class NotaFiscalRepository
         var porPendencia = itens.GroupBy(i => i.PendenciaId).ToDictionary(g => g.Key, g => g.ToList());
         foreach (var pendencia in pendencias)
         {
-            pendencia.ItensTexto = porPendencia.TryGetValue(pendencia.Id, out var daPendencia)
-                ? PendenciaConferenciaLeitura.TextoItens(daPendencia)
-                : string.Empty;
+            if (porPendencia.TryGetValue(pendencia.Id, out var daPendencia))
+            {
+                pendencia.ItensTexto = PendenciaConferenciaLeitura.TextoItens(daPendencia);
+                pendencia.ItensDetalhe = PendenciaConferenciaLeitura.TextoItensDetalhe(daPendencia);
+            }
+            else
+            {
+                pendencia.ItensTexto = string.Empty;
+                pendencia.ItensDetalhe = string.Empty;
+            }
         }
     }
 

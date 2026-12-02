@@ -27,6 +27,7 @@ public sealed class VsmSyncService
         var dia = DataCompraParser.Formatar(dataCompra);
         var resultado = await _repository.SincronizarComprasVsmAsync(compras, dia, cancellationToken);
         await _repository.ReconciliarFilaDevolucoesAsync(cancellationToken);
+        resultado.AlertasItem.AddRange(await DetectarAlertasItemAsync(compras, cancellationToken));
         return resultado;
     }
 
@@ -95,6 +96,7 @@ public sealed class VsmSyncService
         });
 
         await _repository.ReconciliarFilaDevolucoesAsync(cancellationToken);
+        total.AlertasItem.AddRange(await DetectarAlertasItemAsync(compras, cancellationToken));
 
         progress?.Report(new VsmSyncProgress
         {
@@ -104,5 +106,38 @@ public sealed class VsmSyncService
         });
 
         return total;
+    }
+
+    private async Task<IReadOnlyList<AlertaItemDisparo>> DetectarAlertasItemAsync(
+        IReadOnlyList<CompraVsm> compras,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var vigiados = await _repository.ListarAlertasItemAsync(somenteAtivos: true, cancellationToken);
+            if (vigiados.Count == 0)
+                return [];
+
+            var codigos = compras.Select(c => c.CodCompra).Where(c => c > 0).Distinct().ToArray();
+            if (codigos.Length == 0)
+                return [];
+
+            var eans = AlertaItemCruzamento.FormasDeBusca(vigiados.Select(v => v.Ean));
+            var itens = await _reader.ListarItensVigiadosAsync(codigos, eans, cancellationToken);
+            if (itens.Count == 0)
+                return [];
+
+            var notas = await _repository.ListarNotasPorCodCompraAsync(codigos, cancellationToken);
+            var jaDisparados = await _repository.ListarDisparosExistentesAsync(
+                vigiados.Select(v => v.Id).ToArray(),
+                notas.Select(n => n.Id).ToArray(),
+                cancellationToken);
+            var novos = AlertaItemCruzamento.Novos(vigiados, itens, notas, jaDisparados);
+            return await _repository.InserirDisparosAlertaItemAsync(novos, cancellationToken);
+        }
+        catch
+        {
+            return [];
+        }
     }
 }

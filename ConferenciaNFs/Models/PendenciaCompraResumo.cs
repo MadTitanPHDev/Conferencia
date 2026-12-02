@@ -24,6 +24,9 @@ public sealed class PendenciaCompraResumo
     public string RespondidaEm { get; set; } = string.Empty;
     public string ItensTexto { get; set; } = string.Empty;
 
+    /// <summary>Nome, quantidade e motivo, para a faixa da conferência.</summary>
+    public string ItensDetalhe { get; set; } = string.Empty;
+
     /// <summary>Verde quando o número está na aba da loja. Amarelo quando ainda falta lançar.</summary>
     public string PlanilhaDevolucao { get; set; } = string.Empty;
     public List<PendenciaCompraItem> Itens { get; set; } = [];

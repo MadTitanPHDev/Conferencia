@@ -13,6 +13,11 @@ public static class DevolucoesExportador
         using var workbook = new XLWorkbook();
         var planilha = workbook.Worksheets.Add("devolucoes");
 
+        planilha.Cell(1, 1).Value = "Total de devoluções";
+        planilha.Cell(1, 2).Value = notas.Count;
+        planilha.Cell(1, 1).Style.Font.Bold = true;
+        planilha.Cell(1, 2).Style.Font.Bold = true;
+
         var cabecalhos = new[]
         {
             "ID", "Loja", "Nota", "Status", "Data conclusao", "Data emissao",
@@ -20,9 +25,12 @@ public static class DevolucoesExportador
         };
 
         for (var col = 0; col < cabecalhos.Length; col++)
-            planilha.Cell(1, col + 1).Value = cabecalhos[col];
+        {
+            planilha.Cell(3, col + 1).Value = cabecalhos[col];
+            planilha.Cell(3, col + 1).Style.Font.Bold = true;
+        }
 
-        var linha = 2;
+        var linha = 4;
         foreach (var nota in notas)
         {
             itensPorDevolucao.TryGetValue(nota.Id, out var lista);

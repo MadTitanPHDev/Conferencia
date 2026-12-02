@@ -54,10 +54,20 @@ public sealed class LojaPendencia
     public IReadOnlyList<LojaAmareloDistribuidora> AmarelosPorDistribuidora { get; set; } = [];
     public IReadOnlyList<LojaPendenciaNota> NotasPendentes { get; set; } = [];
     public int NotasPendentesOcultas { get; set; }
+    public int QtdAlertasItem { get; set; }
 
     public bool PossuiOrdemCadastrada => NumeroOrdem < 9999;
 
     public bool TemPendencias => Pendencias > 0;
+
+    public bool TemAlertaItem => QtdAlertasItem > 0;
+
+    public string TextoAlertaItem => QtdAlertasItem switch
+    {
+        0 => string.Empty,
+        1 => "1 nota pede atenção",
+        _ => $"{QtdAlertasItem} notas pedem atenção"
+    };
 
     public int QtdBranco => Math.Max(0, Pendencias - QtdAmarelo);
 
@@ -116,10 +126,14 @@ public sealed class LojaPendencia
     {
         get
         {
-            if (!TemPendencias)
-                return $"{TituloCard}\n{TextoHoverResumo}";
+            var texto = TituloCard;
+            if (TemAlertaItem)
+                texto += $"\n{TextoAlertaItem}";
 
-            var texto = $"{TituloCard}\n{TextoPendentes}\n{TextoHoverResumo}";
+            if (!TemPendencias)
+                return texto + $"\n{TextoHoverResumo}";
+
+            texto += $"\n{TextoPendentes}\n{TextoHoverResumo}";
             if (TemPreviaAmarelo)
                 texto += $"\nAmarelo: {TextoAmareloDistribuidoras}";
             foreach (var nota in NotasPendentes.Take(LimiteNotasHover))
