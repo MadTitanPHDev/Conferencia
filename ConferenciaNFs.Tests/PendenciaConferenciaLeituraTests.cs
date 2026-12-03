@@ -48,6 +48,8 @@ public class PendenciaConferenciaLeituraTests
         Assert.Equal(StatusConferenciaValues.Vermelho, RespostaPendenciaEfeito.StatusNota(ficarComDivergencia: false));
         Assert.Equal(StatusPendenciaCompraValues.Devolvida, RespostaPendenciaEfeito.StatusPendencia(ficarComDivergencia: false));
         Assert.True(RespostaPendenciaEfeito.EntraNaFilaDevolucao(ficarComDivergencia: false));
+        Assert.Null(RespostaPendenciaEfeito.ValidarJustificativa("Preco aceito pelo laboratorio"));
+        Assert.Equal("Escreva a justificativa da resposta.", RespostaPendenciaEfeito.ValidarJustificativa("  "));
     }
 
     [Fact]

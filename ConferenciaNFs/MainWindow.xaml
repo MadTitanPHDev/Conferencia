@@ -647,6 +647,36 @@
                                    Foreground="{DynamicResource Brush.TextSecondary}"
                                    TextWrapping="Wrap"
                                    Margin="0,0,0,16"/>
+                        <TextBlock Text="Volume do aviso"
+                                   FontWeight="SemiBold"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Brush.TextPrimary}"
+                                   Margin="0,0,0,6"/>
+                        <DockPanel Margin="0,0,0,4" LastChildFill="True">
+                            <TextBlock DockPanel.Dock="Right"
+                                       Text="{Binding VolumeNotificacao, StringFormat={}{0}%}"
+                                       Width="40"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Brush.TextPrimary}"
+                                       VerticalAlignment="Center"
+                                       TextAlignment="Right"/>
+                            <Slider Minimum="20"
+                                    Maximum="100"
+                                    SmallChange="5"
+                                    LargeChange="10"
+                                    IsMoveToPointEnabled="True"
+                                    Value="{Binding VolumeNotificacao, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    LostMouseCapture="VolumeAviso_AjusteConcluido"
+                                    KeyUp="VolumeAviso_AjusteConcluido"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,8,0"
+                                    ToolTip="Baixa o som do aviso. O mínimo é 20%."/>
+                        </DockPanel>
+                        <TextBlock Text="O aviso continua tocando. Dá para baixar até 20%."
+                                   FontSize="11"
+                                   Foreground="{DynamicResource Brush.TextSecondary}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,16"/>
                         <controls:SyncVsmToggle Foreground="{DynamicResource Brush.TextPrimary}"
                                                 Margin="0,0,0,20"/>
 

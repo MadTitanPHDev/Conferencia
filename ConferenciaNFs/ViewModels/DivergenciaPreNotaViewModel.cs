@@ -18,6 +18,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
     private bool _podeEditar = true;
     private Pessoa? _pessoaSelecionada;
     private string _observacao = string.Empty;
+    private string _justificativa = string.Empty;
     private string _motivoLote = string.Empty;
     private Pessoa? _compradorLote;
     private string _filtroTexto = string.Empty;
@@ -126,7 +127,8 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         && _pendenciaId.HasValue
         && !IsCarregando
         && Linhas.Count > 0
-        && PessoaSelecionada is not null;
+        && PessoaSelecionada is not null
+        && RespostaPendenciaEfeito.ValidarJustificativa(Justificativa) is null;
 
     public Pessoa? CompradorLote
     {
@@ -155,6 +157,19 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
     {
         get => _observacao;
         set => SetProperty(ref _observacao, value ?? string.Empty);
+    }
+
+    public string Justificativa
+    {
+        get => _justificativa;
+        set
+        {
+            if (!SetProperty(ref _justificativa, value ?? string.Empty))
+                return;
+
+            ((AsyncRelayCommand)FicarCommand).RaiseCanExecuteChanged();
+            ((AsyncRelayCommand)DevolverCommand).RaiseCanExecuteChanged();
+        }
     }
 
     public string FiltroTexto
@@ -507,6 +522,14 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         if (_pendenciaId is not long pendenciaId)
             return;
 
+        var erroJustificativa = RespostaPendenciaEfeito.ValidarJustificativa(Justificativa);
+        if (erroJustificativa is not null)
+        {
+            MessageBox.Show(erroJustificativa, "Divergencia",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
         var confirmar = MessageBox.Show(
             ficar
                 ? $"A nota {_nota.NumNota} volta para Verde, com a observacao desta divergencia.\n\nA pendencia fica concluida e nao e apagada."
@@ -535,7 +558,10 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
                 pessoaId,
                 Observacao,
                 escolhidos);
-            var status = await _repository.ResponderPendenciaAsync(pendenciaId, ficar);
+            var status = await _repository.ResponderPendenciaAsync(
+                pendenciaId,
+                ficar,
+                Justificativa.Trim());
             MensagemResultado = status == StatusConferenciaValues.Amarelo
                 ? $"Resposta gravada. A nota {_nota.NumNota} continua amarela ate os outros compradores responderem."
                 : ficar

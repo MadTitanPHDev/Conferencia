@@ -19,4 +19,9 @@ public static class RespostaPendenciaEfeito
 
     public static bool EntraNaFilaDevolucao(bool ficarComDivergencia) =>
         !ficarComDivergencia;
+
+    public static string? ValidarJustificativa(string? texto) =>
+        string.IsNullOrWhiteSpace(texto)
+            ? "Escreva a justificativa da resposta."
+            : null;
 }

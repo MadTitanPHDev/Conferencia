@@ -129,6 +129,21 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         }
     }
 
+    public int VolumeNotificacao
+    {
+        get => AvisoPendenciaSom.NormalizarPercentual(AppSettingsStore.Instance.Data.VolumeNotificacao);
+        set
+        {
+            var limitado = AvisoPendenciaSom.NormalizarPercentual(value);
+            if (AppSettingsStore.Instance.Data.VolumeNotificacao == limitado)
+                return;
+
+            AppSettingsStore.Instance.Data.VolumeNotificacao = limitado;
+            AppSettingsStore.Instance.Salvar();
+            OnPropertyChanged();
+        }
+    }
+
     public DateTime? DataInicio
     {
         get => _dataInicio;

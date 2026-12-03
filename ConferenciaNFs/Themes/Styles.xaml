@@ -1089,11 +1089,14 @@
     <Style x:Key="ModernCalendarStyle" TargetType="Calendar">
         <Setter Property="FontFamily" Value="{StaticResource Font.Primary}"/>
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.CalendarDay}"/>
         <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="0"/>
+        <Setter Property="CalendarItemStyle" Value="{DynamicResource ModernCalendarItemStyle}"/>
+        <Setter Property="CalendarDayButtonStyle" Value="{DynamicResource ModernCalendarDayButtonStyle}"/>
+        <Setter Property="CalendarButtonStyle" Value="{DynamicResource ModernCalendarButtonStyle}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Calendar">
@@ -1125,9 +1128,9 @@
         <Setter Property="Background" Value="Transparent"/>
     </Style>
 
-    <Style TargetType="primitives:CalendarItem">
+    <Style x:Key="ModernCalendarItemStyle" TargetType="primitives:CalendarItem">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.CalendarDay}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -1137,7 +1140,7 @@
                             <TextBlock FontFamily="{StaticResource Font.Primary}"
                                        FontSize="11"
                                        FontWeight="SemiBold"
-                                       Foreground="{DynamicResource Brush.TextSecondary}"
+                                       Foreground="{DynamicResource Brush.CalendarDay}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        Text="{Binding}"
@@ -1156,7 +1159,7 @@
                                     HorizontalAlignment="Left"
                                     VerticalAlignment="Center">
                                 <Path Data="M 7,1 L 1,8 L 7,15"
-                                      Stroke="{DynamicResource Brush.TextSecondary}"
+                                      Stroke="{DynamicResource Brush.CalendarDay}"
                                       StrokeThickness="1.6"
                                       StrokeStartLineCap="Round"
                                       StrokeEndLineCap="Round"
@@ -1170,7 +1173,7 @@
                                     FontFamily="{StaticResource Font.Primary}"
                                     FontSize="13"
                                     FontWeight="SemiBold"
-                                    Foreground="{DynamicResource Brush.TextPrimary}"
+                                    Foreground="{DynamicResource Brush.CalendarDay}"
                                     Cursor="Hand">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
@@ -1183,7 +1186,7 @@
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center">
                                 <Path Data="M 1,1 L 7,8 L 1,15"
-                                      Stroke="{DynamicResource Brush.TextSecondary}"
+                                      Stroke="{DynamicResource Brush.CalendarDay}"
                                       StrokeThickness="1.6"
                                       StrokeStartLineCap="Round"
                                       StrokeEndLineCap="Round"
@@ -1229,8 +1232,8 @@
         </Setter>
     </Style>
 
-    <Style TargetType="primitives:CalendarDayButton">
-        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+    <Style x:Key="ModernCalendarDayButtonStyle" TargetType="primitives:CalendarDayButton">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.CalendarDay}"/>
         <Setter Property="FontFamily" Value="{StaticResource Font.Primary}"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Width" Value="36"/>
@@ -1253,22 +1256,26 @@
                                 CornerRadius="16"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                Background="Transparent"/>
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="0"/>
                         <ContentPresenter x:Name="content"
                                           HorizontalAlignment="Center"
                                           VerticalAlignment="Center"
-                                          RecognizesAccessKey="False"/>
+                                          RecognizesAccessKey="False"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsInactive" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}"/>
-                            <Setter Property="Opacity" Value="0.6"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.CalendarMuted}"/>
+                            <Setter Property="Opacity" Value="1"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="chip" Property="Background" Value="{DynamicResource Brush.Hover}"/>
                         </Trigger>
                         <Trigger Property="IsToday" Value="True">
-                            <Setter TargetName="chip" Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+                            <Setter TargetName="chip" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+                            <Setter TargetName="chip" Property="BorderThickness" Value="1.5"/>
                         </Trigger>
                         <DataTrigger Value="Middle">
                             <DataTrigger.Binding>
@@ -1328,6 +1335,7 @@
                         </DataTrigger>
                         <Trigger Property="IsSelected" Value="True">
                             <Setter TargetName="chip" Property="Background" Value="{DynamicResource Brush.Accent}"/>
+                            <Setter TargetName="chip" Property="BorderThickness" Value="0"/>
                             <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}"/>
                             <Setter Property="FontWeight" Value="SemiBold"/>
                             <Setter Property="Opacity" Value="1"/>
@@ -1338,8 +1346,8 @@
         </Setter>
     </Style>
 
-    <Style TargetType="primitives:CalendarButton">
-        <Setter Property="Foreground" Value="{DynamicResource Brush.TextPrimary}"/>
+    <Style x:Key="ModernCalendarButtonStyle" TargetType="primitives:CalendarButton">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.CalendarDay}"/>
         <Setter Property="FontFamily" Value="{StaticResource Font.Primary}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -1383,7 +1391,10 @@
                                 <VisualState x:Name="CalendarButtonUnfocused"/>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <ContentPresenter x:Name="monthText"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"/>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -1439,7 +1450,7 @@
                                         <ControlTemplate TargetType="Button">
                                             <Border Background="Transparent" Cursor="Hand">
                                                 <Path Data="M4,6 H20 M7,3 V6 M17,3 V6 M4,9 H20 M4,6 C4,4.9 4.9,4 6,4 H18 C19.1,4 20,4.9 20,6 V18 C20,19.1 19.1,20 18,20 H6 C4.9,20 4,19.1 4,18 Z"
-                                                      Stroke="{DynamicResource Brush.TextSecondary}"
+                                                      Stroke="{DynamicResource Brush.CalendarDay}"
                                                       StrokeThickness="1.3"
                                                       Stretch="Uniform"
                                                       Width="15"

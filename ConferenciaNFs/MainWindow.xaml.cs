@@ -148,4 +148,9 @@ public partial class MainWindow : Window
         MenuAvancadoOverlay.Visibility = Visibility.Collapsed;
     }
 
+    private void VolumeAviso_AjusteConcluido(object sender, RoutedEventArgs e)
+    {
+        AvisoPendenciaSom.Tocar();
+    }
+
 }

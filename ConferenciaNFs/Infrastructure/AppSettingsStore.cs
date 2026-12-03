@@ -155,6 +155,11 @@ public sealed class AppSettings
     public bool TemaEscuro { get; set; }
 
     /// <summary>
+    /// Volume do aviso sonoro neste PC, de 20 a 100. Zero significa ainda não escolhido.
+    /// </summary>
+    public int VolumeNotificacao { get; set; }
+
+    /// <summary>
     /// Connection string Npgsql. Ex.: Host=127.0.0.1;Port=5432;Database=conferencia_nfs_1;Username=conferencia;Password=...
     /// </summary>
     public string ConnectionString { get; set; } = string.Empty;

@@ -114,15 +114,9 @@ if ($CreateGitHubRelease) {
     $notes = @"
 ## ConferenciaNFs $Version
 
-A nota passa a achar o pedido pelos produtos, mesmo quando a quantidade atendida ainda nao foi preenchida. Na pre-nota de divergencia aparece o numero do pedido e a quantidade pedida.
+O comprador precisa escrever a justificativa para Ficar ou Devolver. A lista de divergencias enviadas mostra essa justificativa e o dia da resposta.
 
-Na conferencia, a nota selecionada mostra o item devolvido ou o item enviado ao comprador. O amarelo que ja foi enviado indica quem esta aguardando e o texto da pendencia.
-
-O comprador recebe um lembrete a cada 2 horas das pendencias que continuam com ele. Se a distribuidora estiver rastreada, o aviso diz quantos dias faltam para o prazo.
-
-Itens vigiados (destacavel, cartelado ou valor alto) avisam na importacao do VSM, marcam o card da loja e a nota na conferencia.
-
-O atalho de data passa a ser Hoje. A exportacao da fila de devolucoes inclui o total.
+O volume do aviso pode ser baixado ate 20%. O som nao desliga. Os botoes das OLs ficam no lado esquerdo e tambem aparecem na tela de itens divergentes.
 
 ### Configuracao (app-settings.json)
 

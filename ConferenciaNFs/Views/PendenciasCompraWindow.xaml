@@ -112,6 +112,8 @@
                     <DataGridTextColumn Header="Situacao" Binding="{Binding StatusPendencia}" Width="90"/>
                     <DataGridTextColumn Header="Observacao" Binding="{Binding Observacao}" Width="160"/>
                     <DataGridTextColumn Header="Enviada em" Binding="{Binding CriadaEm}" Width="120"/>
+                    <DataGridTextColumn Header="Respondida em" Binding="{Binding RespondidaEm}" Width="130"/>
+                    <DataGridTextColumn Header="Justificativa" Binding="{Binding JustificativaResposta}" Width="180"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>
