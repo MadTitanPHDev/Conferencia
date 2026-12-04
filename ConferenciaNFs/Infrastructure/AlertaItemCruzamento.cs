@@ -4,6 +4,17 @@ namespace ConferenciaNFs.Infrastructure;
 
 public static class AlertaItemCruzamento
 {
+    /// <summary>
+    /// O aviso na loja e na grade fica só enquanto a nota não foi conferida.
+    /// Pendente é o branco da tela. Qualquer outra cor encerra o aviso.
+    /// </summary>
+    public static bool SemStatus(string? statusConferencia)
+    {
+        var status = (statusConferencia ?? string.Empty).Trim();
+        return status.Length == 0
+            || string.Equals(status, StatusConferenciaValues.Pendente, StringComparison.OrdinalIgnoreCase);
+    }
+
     public static bool EanIgual(string? esquerda, string? direita)
     {
         var a = CmedTexto.NormalizarEan(esquerda);

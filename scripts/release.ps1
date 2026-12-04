@@ -114,9 +114,11 @@ if ($CreateGitHubRelease) {
     $notes = @"
 ## ConferenciaNFs $Version
 
-O comprador precisa escrever a justificativa para Ficar ou Devolver. A lista de divergencias enviadas mostra essa justificativa e o dia da resposta.
+O aviso de item vigiado permanece so enquanto a nota esta em branco. Qualquer status de conferencia tira o aviso da loja e da grade.
 
-O volume do aviso pode ser baixado ate 20%. O som nao desliga. Os botoes das OLs ficam no lado esquerdo e tambem aparecem na tela de itens divergentes.
+O envio ao comprador pede o link do print do Lightshot. A resposta mostra esse link para copiar, e a lista de divergencias tambem.
+
+Uma divergencia aberta pode passar para outra pessoa. A nota continua amarela, com os mesmos itens, motivo, remetente e link do print.
 
 ### Configuracao (app-settings.json)
 

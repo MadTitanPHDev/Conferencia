@@ -50,6 +50,22 @@ public class AlertaItemCruzamentoTests
         Assert.Empty(deNovo);
     }
 
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("", true)]
+    [InlineData("  ", true)]
+    [InlineData("Pendente", true)]
+    [InlineData("pendente", true)]
+    [InlineData("Verde", false)]
+    [InlineData("Amarelo", false)]
+    [InlineData("Vermelho", false)]
+    [InlineData("Laranja", false)]
+    [InlineData("Azul", false)]
+    public void SemStatus_SoNotaAindaEmBranco(string? status, bool permanece)
+    {
+        Assert.Equal(permanece, AlertaItemCruzamento.SemStatus(status));
+    }
+
     [Fact]
     public void EanIgual_IgnoraZeroAEsquerda()
     {

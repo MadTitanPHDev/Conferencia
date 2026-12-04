@@ -189,7 +189,21 @@
                                 Style="{StaticResource PrimaryButtonStyle}"
                                 HorizontalAlignment="Stretch"
                                 Padding="12,8"
-                                Margin="0,0,0,16"/>
+                                Margin="0,0,0,12"/>
+                        <TextBlock Text="Link do print"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Brush.TextSecondary}"
+                                   Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding LinkPrint, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource ModernTextBoxStyle}"
+                                 Padding="8"
+                                 Margin="0,0,0,4"
+                                 ToolTip="Cole o link que o Lightshot gerou."/>
+                        <TextBlock Text="Sem o link do Lightshot o envio nao segue. O mesmo link vale para todos os compradores deste envio."
+                                   FontSize="11"
+                                   Foreground="{DynamicResource Brush.TextSecondary}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,16"/>
                     </StackPanel>
                     <TextBlock Text="Comprador"
                                FontSize="12"
@@ -336,6 +350,49 @@
             <StackPanel DockPanel.Dock="Top"
                         Margin="0,0,0,8"
                         Visibility="{Binding MostrarResposta, Converter={StaticResource BoolToVisibilityConverter}}">
+                <TextBlock Text="Link do print"
+                           FontSize="12"
+                           Foreground="{DynamicResource Brush.TextSecondary}"
+                           Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right"
+                            Content="Copiar link"
+                            Command="{Binding CopiarLinkPrintCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Padding="10,6"
+                            Margin="8,0,0,0"
+                            FontSize="12"/>
+                    <TextBox Text="{Binding TextoLinkPrint, Mode=OneWay}"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             IsReadOnly="True"
+                             Padding="8"
+                             ToolTip="Link gravado no envio. Use Copiar link para levar a planilha."/>
+                </DockPanel>
+                <TextBlock Text="{Binding TextoPassagem}"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="0,0,0,8"
+                           TextWrapping="Wrap"
+                           Visibility="{Binding TextoPassagem, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"/>
+                <TextBlock Text="Passar para"
+                           FontSize="12"
+                           Foreground="{DynamicResource Brush.TextSecondary}"
+                           Margin="0,0,0,4"/>
+                <DockPanel Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right"
+                            Content="Passar"
+                            Command="{Binding PassarFilaCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Padding="10,6"
+                            Margin="8,0,0,0"
+                            FontSize="12"
+                            ToolTip="A nota continua amarela. Itens, motivo, remetente e link do print permanecem."/>
+                    <ComboBox ItemsSource="{Binding DestinosTroca}"
+                              SelectedItem="{Binding DestinoTroca}"
+                              DisplayMemberPath="Nome"
+                              ToolTip="Outra pessoa ativa. Depois do login, esta lista fica so com quem responde."/>
+                </DockPanel>
                 <TextBlock Text="Justificativa da resposta"
                            FontSize="12"
                            Foreground="{DynamicResource Brush.TextSecondary}"

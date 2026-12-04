@@ -329,8 +329,8 @@ public sealed class ConferenciaViewModel : ViewModelBase
             var marcadas = notas.Where(n => idsAlerta.Contains(n.Id)).ToList();
             foreach (var nota in notas)
             {
-                nota.TemAlertaItem = marcadas.Any(marcada =>
-                    marcada.Id == nota.Id || UnificacaoNotasConferencia.MesmaIdentidade(marcada, nota));
+                nota.TemAlertaItem = idsAlerta.Contains(nota.Id)
+                    && AlertaItemCruzamento.SemStatus(nota.StatusConferencia);
             }
 
             Notas.Clear();

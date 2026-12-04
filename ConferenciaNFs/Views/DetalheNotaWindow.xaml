@@ -273,6 +273,23 @@
         </Border>
 
         <Grid Grid.Row="2" Margin="0,10,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                <TextBlock DockPanel.Dock="Left"
+                           Text="Link do print"
+                           FontSize="12"
+                           Foreground="{DynamicResource Brush.TextSecondary}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"/>
+                <TextBox Text="{Binding LinkPrint, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource ModernTextBoxStyle}"
+                         Padding="8,6"
+                         ToolTip="Cole o link que o Lightshot gerou. Sem ele o envio nao segue."/>
+            </DockPanel>
+            <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
@@ -308,6 +325,7 @@
                         Padding="10,6"
                         FontSize="12"/>
             </StackPanel>
+            </Grid>
         </Grid>
     </Grid>
 </Window>

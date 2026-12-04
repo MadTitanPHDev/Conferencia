@@ -23,6 +23,8 @@ public sealed class PendenciaCompraResumo
     public string CriadaEm { get; set; } = string.Empty;
     public string RespondidaEm { get; set; } = string.Empty;
     public string JustificativaResposta { get; set; } = string.Empty;
+    public string LinkPrint { get; set; } = string.Empty;
+    public string TransferidaDeNome { get; set; } = string.Empty;
     public string ItensTexto { get; set; } = string.Empty;
 
     /// <summary>Nome, quantidade e motivo, para a faixa da conferência.</summary>

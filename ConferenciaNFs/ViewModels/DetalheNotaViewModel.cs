@@ -19,6 +19,7 @@ public sealed class DetalheNotaViewModel : ViewModelBase
     private ItemNotaPrecoLinha? _itemSelecionado;
     private Pessoa? _compradorLote;
     private string _motivoLote = string.Empty;
+    private string _linkPrint = string.Empty;
 
     public DetalheNotaViewModel(
         VsmComprasReader? reader,
@@ -44,7 +45,24 @@ public sealed class DetalheNotaViewModel : ViewModelBase
     public string ItensEnviados { get; private set; } = string.Empty;
 
     public bool PodeCompararPrecos => _repository is not null && !IsCarregando;
-    public bool PodeEnviarPendencia => _repository is not null && !IsCarregando && Itens.Count > 0;
+    public bool PodeEnviarPendencia =>
+        _repository is not null
+        && !IsCarregando
+        && Itens.Count > 0
+        && LinkPrintPendencia.Validar(LinkPrint) is null;
+
+    public string LinkPrint
+    {
+        get => _linkPrint;
+        set
+        {
+            if (!SetProperty(ref _linkPrint, value ?? string.Empty))
+                return;
+
+            OnPropertyChanged(nameof(PodeEnviarPendencia));
+            ((AsyncRelayCommand)EnviarPendenciaCommand).RaiseCanExecuteChanged();
+        }
+    }
 
     public Pessoa? CompradorLote
     {
@@ -402,6 +420,16 @@ public sealed class DetalheNotaViewModel : ViewModelBase
             return;
         }
 
+        var erroLink = LinkPrintPendencia.Validar(LinkPrint);
+        if (erroLink is not null)
+        {
+            MessageBox.Show(erroLink, "Enviar pendencia",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var link = LinkPrint.Trim();
+
         try
         {
             IsCarregando = true;
@@ -414,7 +442,8 @@ public sealed class DetalheNotaViewModel : ViewModelBase
                     grupo.Key,
                     motivos,
                     escolhidos,
-                    AppSettingsStore.Instance.Data.PessoaIdNestePc);
+                    AppSettingsStore.Instance.Data.PessoaIdNestePc,
+                    link);
             }
 
             var enviados = Itens.Where(i => i.CompradorId > 0).Select(i => i.ParaPendencia()).ToList();

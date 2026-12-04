@@ -211,13 +211,23 @@ public sealed partial class NotaFiscalRepository
 
         await using var connection = CriarConexao();
         await connection.OpenAsync(cancellationToken);
-        var linhas = await connection.QueryAsync<NotaPorCodCompra>(new CommandDefinition("""
+        var linhas = await connection.QueryAsync<NotaPorCodCompra>(new CommandDefinition($"""
             SELECT DISTINCT n.Id, COALESCE(n.CodCompra, 0) AS CodCompra, n.NumNota, n.ApelidoLoja
-            FROM AlertaItemDisparo d
-            INNER JOIN NotasFiscais n ON n.Id = d.NotaFiscalId
+            FROM NotasFiscais n
             WHERE n.DiaConferencia = ANY(@Dias)
+              AND (
+                    TRIM(COALESCE(n.StatusConferencia, '')) = ''
+                 OR LOWER(TRIM(n.StatusConferencia)) = LOWER(@Pendente)
+              )
+              AND EXISTS (
+                    SELECT 1
+                    FROM NotasFiscais n2
+                    INNER JOIN AlertaItemDisparo d ON d.NotaFiscalId = n2.Id
+                    WHERE n2.Id = n.Id
+                       OR {SqlMesmaIdentidadeNotas}
+              )
             """,
-            new { Dias = dias.ToArray() },
+            new { Dias = dias.ToArray(), Pendente = StatusConferenciaValues.Pendente },
             cancellationToken: cancellationToken));
         return linhas.AsList();
     }

@@ -77,6 +77,43 @@ public class DivergenciaAmareloTests
         Assert.Null(DivergenciaValidador.Validar([linha], pessoaId: 4));
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void LinkPrint_VazioRecusa(string? link)
+    {
+        Assert.Equal("Cole o link do print.", LinkPrintPendencia.Validar(link));
+    }
+
+    [Theory]
+    [InlineData("prnt.sc/abc")]
+    [InlineData("lightshot")]
+    public void LinkPrint_SemEnderecoRecusa(string link)
+    {
+        Assert.Equal("O link do print precisa comecar com http:// ou https://.", LinkPrintPendencia.Validar(link));
+    }
+
+    [Theory]
+    [InlineData("https://prnt.sc/abc12")]
+    [InlineData("  http://prnt.sc/xyz  ")]
+    public void LinkPrint_EnderecoAceita(string link)
+    {
+        Assert.Null(LinkPrintPendencia.Validar(link));
+    }
+
+    [Theory]
+    [InlineData("Aberta", 4, 8, null)]
+    [InlineData("Ficou", 4, 8, "Esta divergencia ja foi respondida.")]
+    [InlineData("Devolvida", 4, 8, "Esta divergencia ja foi respondida.")]
+    [InlineData("Cancelada", 4, 8, "Esta divergencia ja foi respondida.")]
+    [InlineData("Aberta", 4, 0, "Escolha quem vai receber a divergencia.")]
+    [InlineData("Aberta", 4, 4, "A divergencia ja esta com essa pessoa.")]
+    public void TrocaFila_SoAbertaParaOutraPessoa(string status, long atual, long destino, string? erro)
+    {
+        Assert.Equal(erro, TrocaFilaPendencia.Validar(status, atual, destino));
+    }
+
     [Fact]
     public void EanParaCopiar_UsaOCodigoValido()
     {

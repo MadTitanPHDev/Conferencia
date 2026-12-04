@@ -114,6 +114,8 @@
                     <DataGridTextColumn Header="Enviada em" Binding="{Binding CriadaEm}" Width="120"/>
                     <DataGridTextColumn Header="Respondida em" Binding="{Binding RespondidaEm}" Width="130"/>
                     <DataGridTextColumn Header="Justificativa" Binding="{Binding JustificativaResposta}" Width="180"/>
+                    <DataGridTextColumn Header="Print" Binding="{Binding LinkPrint}" Width="180"/>
+                    <DataGridTextColumn Header="Passada de" Binding="{Binding TransferidaDeNome}" Width="120"/>
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

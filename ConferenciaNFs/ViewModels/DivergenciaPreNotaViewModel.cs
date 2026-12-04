@@ -40,6 +40,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         LinhasView = CollectionViewSource.GetDefaultView(Linhas);
         LinhasView.Filter = PassaFiltro;
         Pessoas = new ObservableCollection<Pessoa>();
+        DestinosTroca = new ObservableCollection<Pessoa>();
         Compradores = new ObservableCollection<PessoaEnvioLinha>();
         ConfirmarCommand = new AsyncRelayCommand(_ => ConfirmarAsync(), _ => PodeConfirmar);
         AplicarCompradorCommand = new RelayCommand(_ => AplicarComprador(), _ => PodeEditar && Linhas.Any(l => l.Selecionado));
@@ -48,12 +49,15 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         AlternarSelecaoTodosCommand = new RelayCommand(_ => AlternarSelecaoTodos(), _ => LinhasVisiveis.Any());
         LimparFiltroCommand = new RelayCommand(_ => FiltroTexto = string.Empty, _ => TemFiltro);
         CopiarEanCommand = new RelayCommand(p => CopiarEan(p as DivergenciaLinha), p => p is DivergenciaLinha);
+        CopiarLinkPrintCommand = new RelayCommand(_ => CopiarLinkPrint(), _ => TemLinkPrint);
+        PassarFilaCommand = new AsyncRelayCommand(_ => PassarFilaAsync(), _ => PodePassarFila);
         _ = CarregarAsync();
     }
 
     public ObservableCollection<DivergenciaLinha> Linhas { get; }
     public ICollectionView LinhasView { get; }
     public ObservableCollection<Pessoa> Pessoas { get; }
+    public ObservableCollection<Pessoa> DestinosTroca { get; }
     public ObservableCollection<PessoaEnvioLinha> Compradores { get; }
 
     public bool EscolhendoCompradores => !_pendenciaId.HasValue;
@@ -64,6 +68,8 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
     public ICommand AlternarSelecaoTodosCommand { get; }
     public ICommand LimparFiltroCommand { get; }
     public ICommand CopiarEanCommand { get; }
+    public ICommand CopiarLinkPrintCommand { get; }
+    public ICommand PassarFilaCommand { get; }
 
     private DivergenciaLinha? _linhaSelecionada;
 
@@ -95,6 +101,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
             ((AsyncRelayCommand)ConfirmarCommand).RaiseCanExecuteChanged();
             ((AsyncRelayCommand)FicarCommand).RaiseCanExecuteChanged();
             ((AsyncRelayCommand)DevolverCommand).RaiseCanExecuteChanged();
+            ((AsyncRelayCommand)PassarFilaCommand).RaiseCanExecuteChanged();
         }
     }
 
@@ -108,6 +115,28 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
 
     public string TextoRemetente { get; private set; } = string.Empty;
 
+    public string TextoPassagem { get; private set; } = string.Empty;
+
+    private long _pessoaDonaId;
+    private Pessoa? _destinoTroca;
+
+    public Pessoa? DestinoTroca
+    {
+        get => _destinoTroca;
+        set
+        {
+            if (!SetProperty(ref _destinoTroca, value))
+                return;
+            ((AsyncRelayCommand)PassarFilaCommand).RaiseCanExecuteChanged();
+        }
+    }
+
+    private bool PodePassarFila =>
+        MostrarResposta
+        && !IsCarregando
+        && DestinoTroca is { Id: > 0 }
+        && DestinoTroca.Id != _pessoaDonaId;
+
     public string TextoDistribuidora { get; private set; } = string.Empty;
 
     public string EnviadoPorNome { get; private set; } = string.Empty;
@@ -120,7 +149,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         && Linhas.Any(l => l.Selecionado)
         && (_pendenciaId.HasValue
             ? PessoaSelecionada is not null
-            : Linhas.Any(l => l.CompradorId > 0));
+            : Linhas.Any(l => l.CompradorId > 0) && TemLinkPrint);
 
     private bool PodeResponder =>
         PodeEditar
@@ -159,6 +188,28 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         set => SetProperty(ref _observacao, value ?? string.Empty);
     }
 
+    private string _linkPrint = string.Empty;
+
+    public string LinkPrint
+    {
+        get => _linkPrint;
+        set
+        {
+            if (!SetProperty(ref _linkPrint, value ?? string.Empty))
+                return;
+
+            OnPropertyChanged(nameof(TemLinkPrint));
+            OnPropertyChanged(nameof(TextoLinkPrint));
+            ((AsyncRelayCommand)ConfirmarCommand).RaiseCanExecuteChanged();
+            ((RelayCommand)CopiarLinkPrintCommand).RaiseCanExecuteChanged();
+        }
+    }
+
+    public bool TemLinkPrint => LinkPrintPendencia.Validar(LinkPrint) is null;
+
+    public string TextoLinkPrint =>
+        TemLinkPrint ? LinkPrint.Trim() : "Esta pendencia foi enviada sem link de print.";
+
     public string Justificativa
     {
         get => _justificativa;
@@ -169,6 +220,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
 
             ((AsyncRelayCommand)FicarCommand).RaiseCanExecuteChanged();
             ((AsyncRelayCommand)DevolverCommand).RaiseCanExecuteChanged();
+            ((AsyncRelayCommand)PassarFilaCommand).RaiseCanExecuteChanged();
         }
     }
 
@@ -225,6 +277,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
             ((AsyncRelayCommand)ConfirmarCommand).RaiseCanExecuteChanged();
             ((AsyncRelayCommand)FicarCommand).RaiseCanExecuteChanged();
             ((AsyncRelayCommand)DevolverCommand).RaiseCanExecuteChanged();
+            ((AsyncRelayCommand)PassarFilaCommand).RaiseCanExecuteChanged();
         }
     }
 
@@ -266,6 +319,11 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
                     Ativo = false
                 });
             }
+
+            DestinosTroca.Clear();
+            var donaId = gravada?.PessoaId ?? 0;
+            foreach (var pessoa in Pessoas.Where(p => p.Ativo && p.Id != donaId))
+                DestinosTroca.Add(pessoa);
 
             var foto = await ItemNotaSnapshotServico.GarantirAsync(_repository, _reader, _nota);
             var fotoPorSequencia = foto.ToDictionary(i => i.Sequencia);
@@ -313,8 +371,13 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
             if (gravada is not null)
             {
                 Observacao = gravada.Observacao;
+                LinkPrint = gravada.LinkPrint;
                 PessoaSelecionada = Pessoas.FirstOrDefault(p => p.Id == gravada.PessoaId);
+                _pessoaDonaId = gravada.PessoaId;
                 EnviadoPorNome = gravada.EnviadoPorNome;
+                TextoPassagem = string.IsNullOrWhiteSpace(gravada.TransferidaDeNome)
+                    ? string.Empty
+                    : $"Passada de {gravada.TransferidaDeNome.Trim()}.";
                 TextoDistribuidora = string.IsNullOrWhiteSpace(gravada.NomeDistribuidora)
                     ? _nota.NomeForn
                     : gravada.NomeDistribuidora;
@@ -332,6 +395,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
             }
 
             OnPropertyChanged(nameof(TextoRemetente));
+            OnPropertyChanged(nameof(TextoPassagem));
             OnPropertyChanged(nameof(TextoDistribuidora));
 
             await PreencherComparacaoPedidoAsync(foto);
@@ -445,6 +509,54 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         {
             Mensagem = "Nao foi possivel copiar o codigo de barras.";
             return false;
+        }
+    }
+
+    private async Task PassarFilaAsync()
+    {
+        if (_pendenciaId is not long pendenciaId || DestinoTroca is not { Id: > 0 } destino)
+            return;
+
+        var confirmar = MessageBox.Show(
+            $"A nota {_nota.NumNota} passa para {destino.Nome}.\n\nEla continua amarela, com os mesmos itens, motivo, remetente e link do print.",
+            "Passar divergencia",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+        if (confirmar != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            IsCarregando = true;
+            await _repository.TransferirPendenciaAbertaAsync(pendenciaId, destino.Id);
+            MensagemResultado = $"Nota {_nota.NumNota} passou para {destino.Nome}.";
+            _confirmou = true;
+            Fechar?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Erro ao passar a divergencia:\n{ex.Message}", "Divergencia",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            IsCarregando = false;
+        }
+    }
+
+    private void CopiarLinkPrint()
+    {
+        if (!TemLinkPrint)
+            return;
+
+        try
+        {
+            Clipboard.SetText(LinkPrint.Trim());
+            Mensagem = "Link do print copiado.";
+        }
+        catch
+        {
+            Mensagem = "Nao foi possivel copiar o link do print.";
         }
     }
 
@@ -606,6 +718,13 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
                 MessageBox.Show(erroEnvio, "Divergencia", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
+
+            var erroLink = LinkPrintPendencia.Validar(LinkPrint);
+            if (erroLink is not null)
+            {
+                MessageBox.Show(erroLink, "Divergencia", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
         }
 
         try
@@ -626,6 +745,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
             }
             else
             {
+                var link = LinkPrint.Trim();
                 var grupos = Linhas.Where(l => l.CompradorId > 0).GroupBy(l => l.CompradorId).ToList();
                 foreach (var grupo in grupos)
                 {
@@ -636,7 +756,8 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
                         grupo.Key,
                         motivos,
                         escolhidos,
-                        AppSettingsStore.Instance.Data.PessoaIdNestePc);
+                        AppSettingsStore.Instance.Data.PessoaIdNestePc,
+                        link);
                 }
 
                 PessoaDestino = string.Join(", ", grupos.Select(g => g.First().CompradorNome).Distinct());
