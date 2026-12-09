@@ -7,13 +7,15 @@ e o objetivo de longo prazo do ConferenciaNFs.
 
 Estado de referência deste documento:
 
-- Data: 13/11/2026.
-- Versão publicada: 1.0.39.
-- Próximo passo de negócio: classes de visão no mesmo aplicativo (Conferência, Devolução e Comprador).
+- Data: 07/12/2026.
+- Versão publicada: 1.0.43.
+- Próximo passo de negócio: cadastro com senha e classes (Conferência, Devolução, Perfumaria, Genéricos/Similares, Referência), na ordem de `ConferenciaNFs/docs/PONTO-CLASSES.md`.
 - Aplicativo: WPF em .NET 8 para Windows.
 - Banco operacional: PostgreSQL compartilhado.
 - ERP VSM: MySQL em modo somente leitura.
 - Distribuição: Velopack por GitHub Releases.
+
+O miolo deste arquivo, da seção 2 em diante até a 7, registra o histórico até novembro de 2026. O estado de hoje e o que vem a seguir estão no resumo e nas seções 8 e 9.
 
 > Este arquivo não contém senhas, credenciais ou endereços internos completos.
 > Configurações reais devem permanecer somente em
@@ -39,7 +41,20 @@ em CSV por um fluxo compartilhado, rastreável e mais próximo do VSM. Atualment
 - exporta conferências e devoluções;
 - atualiza as máquinas por Velopack, com o sync do VSM decidido em cada PC.
 
-O próximo passo é cada pessoa enxergar só a parte da sua classe, ainda neste aplicativo. Conferência vê o menu inteiro e acompanha Divergências sem responder. Devolução vê conferência, fila, pesquisa de nota e de produto. Comprador vê Divergências e as duas pesquisas, e é quem responde a pendência.
+O próximo passo é o cadastro com senha e as classes do `PONTO-CLASSES.md`, ainda neste aplicativo. Conferência acompanha Divergências e não responde. Devolução vê conferência, fila e as pesquisas. Perfumaria, Genéricos/Similares e Referência respondem a linha delas. O desenho antigo de uma classe única chamada Comprador, e o aplicativo separado dos compradores, saíram do plano.
+
+Desde a 1.0.39, já publicado até a 1.0.43:
+
+- a devolução só se conclui na fila;
+- a consulta CMED está no app;
+- a faixa da nota mostra o item devolvido ou o item enviado ao comprador;
+- o pedido da nota aparece na divergência;
+- o comprador recebe lembrete a cada 2 horas, com o prazo da distribuidora quando rastreado;
+- Ficar ou Devolver exige justificativa escrita;
+- o volume do aviso fica entre 20% e 100%;
+- o envio ao comprador grava o link do print do Lightshot;
+- o aviso de item vigiado só permanece em nota ainda em branco;
+- uma divergência aberta pode passar para outra pessoa ativa, sem mudar a nota.
 
 O maior risco encontrado até agora não foi a leitura do VSM, mas a definição da
 identidade histórica de uma nota. Uma mesma compra pode reaparecer em outro
@@ -695,6 +710,10 @@ Limitações:
 - 1.0.37: legendas também na tela principal; nota devolvida pelo comprador fica verde se o número está na planilha da loja e amarela se falta.
 - 1.0.38: lojas 2 a 5 usam o número da aba da planilha (o da tela do VSM), não o código interno corrigido.
 - 1.0.39: envio da pendência na tela de preço e Buscar preço na pré-nota de devolução.
+- 1.0.40: a devolução só se conclui na fila; consulta CMED.
+- 1.0.41: faixa com o item devolvido ou enviado; pedido na divergência; lembrete de 2 horas.
+- 1.0.42: justificativa obrigatória; volume do aviso entre 20% e 100%; legendas das OLs à esquerda e na tela de itens divergentes.
+- 1.0.43: aviso de item vigiado só em nota em branco; link do print do Lightshot no envio; troca de fila para outra pessoa ativa.
 
 ---
 
@@ -730,29 +749,29 @@ Limitações de dados:
 
 ## 8. Melhorias em espera
 
-### 8.1 Próximo passo — classes no mesmo aplicativo
+### 8.1 Próximo passo — cadastro, classes e envio
 
-A fatia do comprador já está neste aplicativo, na tela Divergências. O próximo passo é a mesma pessoa passar a ver só a parte da sua classe. A classe fica gravada em `Pessoas`, no Postgres. O menu deste PC segue **Quem usa este PC**.
+A ordem combinada está em `ConferenciaNFs/docs/PONTO-CLASSES.md`.
 
-Conferência vê o menu inteiro, inclusive Configurar e Divergências. Acompanha a lista. **Ficar com a divergência** e **Devolver** ficam ocultos e o comando é recusado. Hoje Paulo, Guilherme, Matheus e João Gabriel abrem essa tela e conseguem responder.
+1. Cadastro e entrada. Pessoas novas. Só o ADM já existe, vê tudo e responde qualquer divergência. Senha em hash. Até duas classes. Na primeira abertura o ADM define a senha. Nas seguintes, o último nome deste PC e a senha, com Trocar usuário e Novo cadastro.
+2. Visão. Conferência vê lojas, conferência, fila e as duas pesquisas, e em Divergências só acompanha. Devolução vê lojas, conferência, fila e as pesquisas. Perfumaria, Genéricos/Similares e Referência veem as divergências da própria linha e as pesquisas, e respondem. Duas classes somam. Conferência com Perfumaria responde só perfumaria.
+3. Envio para uma pessoa ou para a classe inteira. A primeira resposta encerra para os outros e grava quem respondeu. Classe vazia fica aberta para a conferência acompanhar.
+4. Troca de fila. Na 1.0.43 qualquer pessoa ativa recebe. Com o login, só quem responde, ou o ADM. A nota continua amarela, com os mesmos itens, motivo, remetente e link do print. Depois da resposta, a troca some.
 
-Devolução vê Lojas, a conferência da loja, a fila de Devoluções, Pesquisar nota e Pesquisar produto. Na nota continuam preço, legenda e pré-nota. Divergências e Configurar ficam fora do menu.
+O que a classe vai preservar, e que já funciona:
 
-Comprador vê Divergências, Pesquisar nota e Pesquisar produto. A resposta da pendência fica com essa classe. A lista continua como já está: o comprador vê o que foi enviado para ele; a conferência vê o de todos.
+- no amarelo, a conferência pode só deixar a nota amarela ou enviar os itens a uma pessoa, com motivo e link do print;
+- o comprador responde com justificativa. Ficou registra a absorção. Devolvida manda o item para a fila de devolução;
+- a equipe da conferência recebe aviso quando a pendência é resolvida;
+- o lembrete de 2 horas e a passagem para outra pessoa já estão no ar.
 
-Trocar **Quem usa este PC** troca a visão na hora. O login por pessoa, para que a escolha da classe não seja livre neste computador, é a etapa seguinte.
+O roteamento automático por fabricante continua depois. O aplicativo separado dos compradores não volta.
 
-O que já funciona, e a classe vai preservar:
-
-- no amarelo, a conferência pode só deixar a nota amarela ou enviar os itens a uma pessoa, com motivo;
-- o comprador responde. Ficou registra a absorção. Devolvida manda o item para a fila de devolução;
-- a equipe da conferência recebe aviso quando a pendência é resolvida.
-
-O aplicativo separado dos compradores e o roteamento automático por fabricante continuam depois das classes.
+Depois disso, ainda sem data: gravar a devolução na planilha do Google usando o link já guardado; retry do Postgres; faixas de quantidade da Teuto; relatório de preço em lote.
 
 ### 8.2 Usuários e auditoria
 
-Depois das classes, o login individual prende a visão à pessoa que entrou. A trilha continua necessária:
+O login do item 8.1 é a entrada. A trilha de auditoria continua necessária depois dele:
 
 - usuário;
 - aplicação de origem;
@@ -821,26 +840,26 @@ próprio, preservando o VSM como fonte somente leitura.
                     PostgreSQL compartilhado
              notas, itens, usuários, auditoria,
           pendências, pré-notas, devoluções e histórico
-                  /             |              \
-                 v              v               v
-          ConferenciaNFs    Compradores      Devolução
-             WPF atual       app novo       módulo/app
+                              |
+                              v
+                       ConferenciaNFs
+             conferência, linhas de compra e devolução
 ```
 
-A fatia do comprador já mora dentro do ConferenciaNFs, na tela Divergências. O próximo passo são as três classes neste mesmo exe: Conferência vê tudo e acompanha a pendência sem respondê-la; Devolução vê conferência, fila e as pesquisas de nota e produto; Comprador vê Divergências e as duas pesquisas, e responde. O desenho de três aplicativos continua valendo para uma etapa posterior. O login, que impede escolher a classe de outra pessoa neste PC, vem logo depois das classes.
+A fatia do comprador já mora dentro do ConferenciaNFs, na tela Divergências. O próximo passo é o cadastro com senha e as classes de `PONTO-CLASSES.md`, neste mesmo exe. O desenho de um aplicativo separado para compradores saiu do plano.
 
 Resultado esperado:
 
-- Conferência identifica e classifica, e acompanha a divergência sem respondê-la na tela de pendência.
-- Compradores decidem divergências por produto, na parte do app que a classe deles enxerga.
-- Devolução executa e acompanha o retorno, com a conferência e as pesquisas de nota e produto.
+- Conferência identifica e classifica, e acompanha a divergência sem respondê-la.
+- Perfumaria, Genéricos/Similares e Referência decidem as divergências da própria linha.
+- Devolução executa e acompanha o retorno, com a conferência e as pesquisas.
 - Todos usam o mesmo histórico.
 - Nenhuma decisão depende de alterar o VSM.
 - Toda ação relevante é auditável.
 - Atualizações não perdem configuração nem dados.
 - Uma nota pode reaparecer sem apagar o que foi feito antes.
 
-O aplicativo atual permanece. Ele já reúne as três frentes. O caminho imediato é a classe gravada na pessoa. O aplicativo separado dos compradores fica sobre o mesmo Postgres, depois que essa visão estiver no ar.
+O aplicativo atual permanece. O caminho imediato é a entrada por senha e a classe gravada na pessoa.
 
 ---
 

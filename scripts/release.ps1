@@ -114,11 +114,11 @@ if ($CreateGitHubRelease) {
     $notes = @"
 ## ConferenciaNFs $Version
 
-O aviso de item vigiado permanece so enquanto a nota esta em branco. Qualquer status de conferencia tira o aviso da loja e da grade.
+Um clique no link do print copia o endereco, na lista de divergencias, na resposta e na pre-nota da devolucao.
 
-O envio ao comprador pede o link do print do Lightshot. A resposta mostra esse link para copiar, e a lista de divergencias tambem.
+A fila de devolucoes ganha De e Ate pelo dia da conferencia. A lista so muda o que aparece. Nenhuma nota sai da fila.
 
-Uma divergencia aberta pode passar para outra pessoa. A nota continua amarela, com os mesmos itens, motivo, remetente e link do print.
+A janela de divergencia abre com a lista de itens no centro e a resposta numa faixa embaixo.
 
 ### Configuracao (app-settings.json)
 

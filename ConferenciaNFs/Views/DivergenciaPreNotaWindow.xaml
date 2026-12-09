@@ -3,10 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:ConferenciaNFs.Controls"
         Title="{Binding Titulo}"
-        Height="680"
-        Width="1280"
-        MinHeight="480"
-        MinWidth="860"
+        Height="760"
+        Width="1180"
+        MinHeight="560"
+        MinWidth="920"
         Icon="pack://application:,,,/Assets/app.ico"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Brush.Background}"
@@ -20,7 +20,7 @@
     <Grid Margin="16,12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="*" MinHeight="220"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
@@ -53,8 +53,8 @@
 
         <Grid Grid.Row="1" Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="*" MinWidth="420"/>
+                <ColumnDefinition Width="280" MinWidth="240"/>
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}" Padding="0" Margin="0,0,10,0">
@@ -85,10 +85,10 @@
                                FontSize="11"
                                Margin="12,0,12,2"/>
                     <TextBlock DockPanel.Dock="Top"
-                               Text="Duplo clique na linha copia o codigo de barras. Se a janela estiver estreita, role a grade para o lado."
+                               Text="Duplo clique na linha copia o codigo de barras."
                                Style="{StaticResource PageSubtitleStyle}"
                                FontSize="11"
-                               Margin="12,0,12,8"
+                               Margin="12,0,12,6"
                                TextWrapping="Wrap"/>
                     <DataGrid ItemsSource="{Binding LinhasView}"
                               SelectedItem="{Binding LinhaSelecionada, Mode=TwoWay}"
@@ -103,7 +103,7 @@
                               ScrollViewer.HorizontalScrollBarVisibility="Auto"
                               ScrollViewer.VerticalScrollBarVisibility="Auto">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Width="72" MinWidth="72">
+                            <DataGridTemplateColumn Width="56" MinWidth="56">
                                 <DataGridTemplateColumn.Header>
                                     <Button Content="Todos"
                                             Command="{Binding DataContext.AlternarSelecaoTodosCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -120,28 +120,10 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Cod" Binding="{Binding CodProd}" Width="70" MinWidth="70" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="EAN" Binding="{Binding BarrasEan}" Width="130" MinWidth="130" IsReadOnly="True"/>
-                            <DataGridTemplateColumn Header="" Width="76" MinWidth="76">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Button Content="Copiar"
-                                                Command="{Binding DataContext.CopiarEanCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}"
-                                                Style="{StaticResource SecondaryButtonStyle}"
-                                                Padding="6,2"
-                                                FontSize="11"
-                                                ToolTip="Copia o codigo de barras deste item"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Produto" Binding="{Binding NomeProd}" Width="220" MinWidth="180" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Comprador" Binding="{Binding CompradorNome}" Width="110" MinWidth="110" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Motivo" Binding="{Binding Motivo}" Width="160" MinWidth="140" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Preco" Binding="{Binding CustoNota, StringFormat='R$ {0:N2}'}" Width="96" MinWidth="96" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Status" Binding="{Binding SituacaoPedido}" Width="150" MinWidth="130" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="Qtd NF" Binding="{Binding QuantidadeNota, StringFormat=N3}" Width="80" MinWidth="80" IsReadOnly="True"/>
-                            <DataGridTemplateColumn Header="Qtd" Width="90" MinWidth="90">
+                            <DataGridTextColumn Header="Produto" Binding="{Binding NomeProd}" Width="*" MinWidth="160" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Motivo" Binding="{Binding Motivo}" Width="130" MinWidth="90" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Comprador" Binding="{Binding CompradorNome}" Width="110" MinWidth="88" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="Qtd" Width="78" MinWidth="72">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBox Text="{Binding Quantidade, UpdateSourceTrigger=PropertyChanged}"
@@ -151,7 +133,26 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Total" Binding="{Binding TotalItem, StringFormat='R$ {0:N2}'}" Width="100" MinWidth="100" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Preco" Binding="{Binding CustoNota, StringFormat='R$ {0:N2}'}" Width="84" MinWidth="76" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Cod" Binding="{Binding CodProd}" Width="68" MinWidth="60" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="EAN" Binding="{Binding BarrasEan}" Width="120" MinWidth="110" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="" Width="68" MinWidth="68">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="Copiar"
+                                                Command="{Binding DataContext.CopiarEanCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Padding="6,2"
+                                                FontSize="11"
+                                                HorizontalAlignment="Stretch"
+                                                ToolTip="Copia o codigo de barras deste item"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Status" Binding="{Binding SituacaoPedido}" Width="130" MinWidth="100" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Qtd NF" Binding="{Binding QuantidadeNota, StringFormat=N3}" Width="72" MinWidth="64" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="Total" Binding="{Binding TotalItem, StringFormat='R$ {0:N2}'}" Width="88" MinWidth="76" IsReadOnly="True"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
@@ -225,7 +226,8 @@
                              AcceptsReturn="True"
                              TextWrapping="Wrap"
                              IsEnabled="{Binding PodeEditar}"
-                             MinHeight="70"
+                             MinHeight="48"
+                             MaxHeight="72"
                              Padding="8"
                              Margin="0,0,0,12"
                              Visibility="{Binding EscolhendoCompradores, Converter={StaticResource InverseBoolToVisibilityConverter}}"/>
@@ -346,91 +348,117 @@
             </Border>
         </Grid>
 
-        <DockPanel Grid.Row="2">
-            <StackPanel DockPanel.Dock="Top"
-                        Margin="0,0,0,8"
-                        Visibility="{Binding MostrarResposta, Converter={StaticResource BoolToVisibilityConverter}}">
-                <TextBlock Text="Link do print"
-                           FontSize="12"
-                           Foreground="{DynamicResource Brush.TextSecondary}"
-                           Margin="0,0,0,4"/>
-                <DockPanel Margin="0,0,0,8">
-                    <Button DockPanel.Dock="Right"
-                            Content="Copiar link"
-                            Command="{Binding CopiarLinkPrintCommand}"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Padding="10,6"
-                            Margin="8,0,0,0"
-                            FontSize="12"/>
+        <Border Grid.Row="2" Style="{StaticResource SurfaceCardStyle}" Padding="12,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0"
+                           Margin="0,0,0,8"
+                           LastChildFill="True"
+                           Visibility="{Binding MostrarLinkPrint, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="Link do print"
+                               FontSize="12"
+                               Foreground="{DynamicResource Brush.TextSecondary}"
+                               Margin="0,0,0,4"/>
                     <TextBox Text="{Binding TextoLinkPrint, Mode=OneWay}"
                              Style="{StaticResource ModernTextBoxStyle}"
                              IsReadOnly="True"
-                             Padding="8"
-                             ToolTip="Link gravado no envio. Use Copiar link para levar a planilha."/>
+                             IsReadOnlyCaretVisible="False"
+                             Cursor="Hand"
+                             Padding="8,6"
+                             VerticalContentAlignment="Center"
+                             ToolTip="Clique para copiar o link e colar na planilha."
+                             PreviewMouseLeftButtonUp="LinkPrintResposta_Click"/>
                 </DockPanel>
-                <TextBlock Text="{Binding TextoPassagem}"
-                           FontSize="12"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource Brush.TextPrimary}"
-                           Margin="0,0,0,8"
-                           TextWrapping="Wrap"
-                           Visibility="{Binding TextoPassagem, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"/>
-                <TextBlock Text="Passar para"
-                           FontSize="12"
-                           Foreground="{DynamicResource Brush.TextSecondary}"
-                           Margin="0,0,0,4"/>
-                <DockPanel Margin="0,0,0,8">
-                    <Button DockPanel.Dock="Right"
-                            Content="Passar"
-                            Command="{Binding PassarFilaCommand}"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Padding="10,6"
-                            Margin="8,0,0,0"
-                            FontSize="12"
-                            ToolTip="A nota continua amarela. Itens, motivo, remetente e link do print permanecem."/>
-                    <ComboBox ItemsSource="{Binding DestinosTroca}"
-                              SelectedItem="{Binding DestinoTroca}"
-                              DisplayMemberPath="Nome"
-                              ToolTip="Outra pessoa ativa. Depois do login, esta lista fica so com quem responde."/>
+
+                <Grid Grid.Row="1"
+                      Margin="0,0,0,10"
+                      Visibility="{Binding MostrarResposta, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260" MinWidth="200"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*" MinWidth="180"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding TextoPassagem}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.TextPrimary}"
+                                   Margin="0,0,0,8"
+                                   TextWrapping="Wrap"
+                                   Visibility="{Binding TextoPassagem, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"/>
+                        <TextBlock Text="Passar para"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Brush.TextSecondary}"
+                                   Margin="0,0,0,4"/>
+                        <DockPanel LastChildFill="True">
+                            <Button DockPanel.Dock="Right"
+                                    Content="Passar"
+                                    Command="{Binding PassarFilaCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Padding="12,6"
+                                    Margin="8,0,0,0"
+                                    FontSize="12"
+                                    VerticalAlignment="Center"
+                                    ToolTip="A nota continua amarela. Itens, motivo, remetente e link do print permanecem."/>
+                            <ComboBox ItemsSource="{Binding DestinosTroca}"
+                                      SelectedItem="{Binding DestinoTroca}"
+                                      DisplayMemberPath="Nome"
+                                      MinHeight="32"
+                                      VerticalContentAlignment="Center"
+                                      ToolTip="Outra pessoa ativa. Depois do login, esta lista fica so com quem responde."/>
+                        </DockPanel>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Justificativa da resposta"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource Brush.TextSecondary}"
+                                   Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding Justificativa, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource ModernTextBoxStyle}"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="32"
+                                 MaxHeight="72"
+                                 Padding="8,6"
+                                 VerticalScrollBarVisibility="Auto"
+                                 ToolTip="Obrigatoria para Ficar ou Devolver."/>
+                    </StackPanel>
+                </Grid>
+
+                <DockPanel Grid.Row="2" LastChildFill="False">
+                    <WrapPanel DockPanel.Dock="Right">
+                        <Button Content="{Binding TextoCancelar}"
+                                Click="Cancelar_Click"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Padding="14,7"
+                                Margin="0,0,8,0"/>
+                        <Button Content="{Binding TextoBotaoConfirmar}"
+                                Command="{Binding ConfirmarCommand}"
+                                Visibility="{Binding PodeEditar, Converter={StaticResource BoolToVisibilityConverter}}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Padding="14,7"/>
+                    </WrapPanel>
+                    <WrapPanel Visibility="{Binding MostrarResposta, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Button Content="Ficar com a divergencia"
+                                Command="{Binding FicarCommand}"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Padding="14,7"
+                                Margin="0,0,8,0"
+                                ToolTip="A nota volta para Verde. A pendencia fica concluida."/>
+                        <Button Content="Devolver"
+                                Command="{Binding DevolverCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Padding="14,7"
+                                ToolTip="A nota entra na fila de devolucoes. A pendencia fica concluida."/>
+                    </WrapPanel>
                 </DockPanel>
-                <TextBlock Text="Justificativa da resposta"
-                           FontSize="12"
-                           Foreground="{DynamicResource Brush.TextSecondary}"
-                           Margin="0,0,0,4"/>
-                <TextBox Text="{Binding Justificativa, UpdateSourceTrigger=PropertyChanged}"
-                         Style="{StaticResource ModernTextBoxStyle}"
-                         AcceptsReturn="True"
-                         TextWrapping="Wrap"
-                         MinHeight="56"
-                         Padding="8"
-                         ToolTip="Obrigatória para Ficar ou Devolver."/>
-            </StackPanel>
-            <WrapPanel DockPanel.Dock="Right">
-                <Button Content="{Binding TextoCancelar}"
-                        Click="Cancelar_Click"
-                        Style="{StaticResource SecondaryButtonStyle}"
-                        Padding="14,7"
-                        Margin="0,0,8,0"/>
-                <Button Content="{Binding TextoBotaoConfirmar}"
-                        Command="{Binding ConfirmarCommand}"
-                        Visibility="{Binding PodeEditar, Converter={StaticResource BoolToVisibilityConverter}}"
-                        Style="{StaticResource SecondaryButtonStyle}"
-                        Padding="14,7"/>
-            </WrapPanel>
-            <WrapPanel HorizontalAlignment="Left"
-                       Visibility="{Binding MostrarResposta, Converter={StaticResource BoolToVisibilityConverter}}">
-                <Button Content="Ficar com a divergencia"
-                        Command="{Binding FicarCommand}"
-                        Style="{StaticResource PrimaryButtonStyle}"
-                        Padding="14,7"
-                        Margin="0,0,8,0"
-                        ToolTip="A nota volta para Verde. A pendencia fica concluida."/>
-                <Button Content="Devolver"
-                        Command="{Binding DevolverCommand}"
-                        Style="{StaticResource SecondaryButtonStyle}"
-                        Padding="14,7"
-                        ToolTip="A nota entra na fila de devolucoes. A pendencia fica concluida."/>
-            </WrapPanel>
-        </DockPanel>
+            </Grid>
+        </Border>
     </Grid>
 </Window>

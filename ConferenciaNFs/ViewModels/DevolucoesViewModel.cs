@@ -26,6 +26,8 @@ public sealed class DevolucoesViewModel : ViewModelBase
     private string _mensagem = string.Empty;
     private bool _isCarregando;
     private DateTime? _dataMinimaRastreio;
+    private DateTime? _dataInicio;
+    private DateTime? _dataFim;
     private readonly long? _destacarDevolucaoId;
     private readonly long? _destacarNotaFiscalId;
 
@@ -219,6 +221,30 @@ public sealed class DevolucoesViewModel : ViewModelBase
     {
         get => _isCarregando;
         private set => SetProperty(ref _isCarregando, value);
+    }
+
+    public DateTime? DataInicio
+    {
+        get => _dataInicio;
+        set
+        {
+            if (!SetProperty(ref _dataInicio, value))
+                return;
+
+            AplicarFiltro();
+        }
+    }
+
+    public DateTime? DataFim
+    {
+        get => _dataFim;
+        set
+        {
+            if (!SetProperty(ref _dataFim, value))
+                return;
+
+            AplicarFiltro();
+        }
     }
 
     public DateTime? DataMinimaRastreio
@@ -453,6 +479,8 @@ public sealed class DevolucoesViewModel : ViewModelBase
                 || d.ApelidoLoja.Contains(termo, StringComparison.OrdinalIgnoreCase)
                 || d.AndamentoRotulo.Contains(termo, StringComparison.OrdinalIgnoreCase));
         }
+
+        query = query.Where(d => FiltroPeriodoDevolucao.Inclui(d.DiaConferencia, DataInicio, DataFim));
 
         var ordenado = query
             .OrderBy(d => d.StatusDevolucao == StatusDevolucaoValues.Pendente ? 0 : 1)

@@ -179,7 +179,37 @@
         </UniformGrid>
 
         <!-- Filtros compactos -->
-        <Grid Grid.Row="3" Margin="0,0,0,8">
+        <StackPanel Grid.Row="3" Margin="0,0,0,8">
+            <WrapPanel Margin="0,0,0,8">
+                <TextBlock Text="De"
+                           Style="{StaticResource SectionTitleStyle}"
+                           VerticalAlignment="Center"
+                           Margin="0,4,4,0"/>
+                <DatePicker SelectedDate="{Binding DataInicio, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            Language="pt-BR"
+                            Width="116"
+                            Height="28"
+                            VerticalAlignment="Center"
+                            Margin="0,4,8,0"
+                            infra:CalendarRange.Start="{Binding DataInicio}"
+                            infra:CalendarRange.End="{Binding DataFim}"
+                            ToolTip="Dia da conferência. As duas datas vazias mostram a fila inteira. Nada é apagado."/>
+                <TextBlock Text="Até"
+                           Style="{StaticResource SectionTitleStyle}"
+                           VerticalAlignment="Center"
+                           Margin="0,4,4,0"/>
+                <DatePicker SelectedDate="{Binding DataFim, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            Language="pt-BR"
+                            Width="116"
+                            Height="28"
+                            VerticalAlignment="Center"
+                            Margin="0,4,8,0"
+                            infra:CalendarRange.Start="{Binding DataInicio}"
+                            infra:CalendarRange.End="{Binding DataFim}"
+                            ToolTip="Dia da conferência. As duas datas vazias mostram a fila inteira. Nada é apagado."/>
+            </WrapPanel>
+
+            <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="10"/>
@@ -208,7 +238,8 @@
                       FontSize="12"
                       Padding="8,4"
                       ToolTip="Andamento da tratativa"/>
-        </Grid>
+            </Grid>
+        </StackPanel>
 
         <!-- Grade principal (ocupa o espaco restante) -->
         <Border Grid.Row="4"

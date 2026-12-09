@@ -395,18 +395,19 @@
   <div class="wrap">
 
     <header class="hero">
-      <div class="eyebrow">Uso interno · atualizado nov/2026</div>
+      <div class="eyebrow">Uso interno · atualizado dez/2026</div>
       <h1>ConferenciaNFs - Planejamento</h1>
       <p>
         Este arquivo é o rascunho do ecossistema.
-        <strong>Onde estamos agora:</strong> produção <strong>1.0.39</strong> —
-        sync VSM, pré-nota, divergência no mesmo app, preço e planilha da loja.
-        Objetivo intacto: núcleo Postgres, as três frentes neste programa, VSM só leitura.
-        O próximo passo são as classes de visão. Detalhe em <code>ConferenciaNFs-Documentacao.html</code>.
+        <strong>Onde estamos agora:</strong> produção <strong>1.0.43</strong> —
+        sync VSM, pré-nota, divergência com print e troca de fila, preço, CMED e planilha da loja.
+        Objetivo: núcleo Postgres e um só programa. VSM só leitura.
+        O próximo passo é o login e as classes. Detalhe em <code>ConferenciaNFs/docs/PONTO-CLASSES.md</code>
+        e em <code>ConferenciaNFs-Documentacao.html</code>.
       </p>
       <div class="hero-meta">
-        <span class="chip ok">Etapas 0–4 no ar</span>
-        <span class="chip next">Próximo passo: classes de visão</span>
+        <span class="chip ok">Etapas 0–4 no ar, mais a 1.0.43</span>
+        <span class="chip next">Próximo passo: login e classes</span>
         <span class="chip">VSM (MySQL) só leitura</span>
         <span class="chip">Postgres guarda a conferência</span>
       </div>
@@ -429,7 +430,7 @@
       <h2>Visão geral</h2>
       <p class="lead">
         O app já busca as notas do dia no VSM e mostra os produtos de cada nota.
-        O CSV permanece como plano B. O próximo passo é cada classe ver só a sua parte.
+        O CSV permanece como plano B. O próximo passo é o login e cada classe ver só a sua parte.
       </p>
 
       <div class="compare" aria-label="Antes e depois">
@@ -509,37 +510,34 @@
     <section class="card" id="proximos">
       <h2>Próximo passo</h2>
       <p class="lead">
-        As etapas 0 a 4 já estão em produção: sync, itens, pré-nota e divergência neste mesmo app.
-        O que vem agora é a classe da pessoa.
+        As etapas 0 a 4 já estão em produção, e a 1.0.43 acrescentou print, alerta e troca de fila.
+        O que vem agora é o login, depois a visão por classe.
       </p>
 
       <div class="phase now">
         <div class="when">Agora</div>
-        <h4>Classes no mesmo aplicativo</h4>
+        <h4>Login e classes no mesmo aplicativo</h4>
         <p>
-          Cada pessoa do cadastro ganha uma classe. O menu deste PC segue Quem usa este PC.
-          A classe fica gravada no Postgres.
+          A ordem está em <code>ConferenciaNFs/docs/PONTO-CLASSES.md</code>.
+          Só o ADM já existe. Senha em hash. Até duas classes:
+          Conferência, Devolução, Perfumaria, Genéricos/Similares e Referência.
         </p>
         <p style="margin-top:8px;">
-          <strong>Conferência</strong> vê o menu inteiro, inclusive Configurar e Divergências.
-          Acompanha a lista. Ficar com a divergência e Devolver ficam ocultos e o comando é recusado.
+          Conferência acompanha Divergências e não responde.
+          Devolução vê lojas, conferência, fila e as pesquisas.
+          As linhas de compra respondem a própria linha.
+          O envio pode ir para uma pessoa ou para a classe inteira.
         </p>
         <p style="margin-top:8px;">
-          <strong>Devolução</strong> vê Lojas, a conferência da loja, a fila de Devoluções,
-          Pesquisar nota e Pesquisar produto. Na nota continuam preço, legenda e pré-nota.
-          Divergências e Configurar ficam fora do menu.
-        </p>
-        <p style="margin-top:8px;">
-          <strong>Comprador</strong> vê Divergências, Pesquisar nota e Pesquisar produto.
-          A resposta da pendência é desta classe. O comprador vê o que foi enviado para ele.
-          A conferência continua vendo o de todos.
+          A troca de fila já passa a pendência aberta para qualquer pessoa ativa.
+          Com o login, o destino fica só com quem responde, ou com o ADM.
         </p>
       </div>
 
       <div class="callout">
         <strong>Resumo:</strong>
-        trocar Quem usa este PC troca a visão na hora. O login, para que a classe
-        não seja livre neste computador, é a etapa seguinte. O app separado dos compradores fica depois.
+        o aplicativo separado dos compradores saiu do plano.
+        Quem usa este PC vale até o login entrar.
       </div>
     </section>
 
@@ -547,8 +545,8 @@
     <section class="card" id="roadmap">
       <h2>Visão do ecossistema (lembrete)</h2>
       <p class="lead">
-        Meta de longo prazo: um núcleo de dados nosso e três frentes —
-        Conferência, Compradores e Devolução — lendo o VSM só quando necessário.
+        Meta de longo prazo: um núcleo de dados nosso e um só programa —
+        conferência, linhas de compra e devolução — lendo o VSM só quando necessário.
       </p>
 
       <div class="phase done">
@@ -568,17 +566,16 @@
       </div>
       <div class="phase now">
         <div class="when">Próximo passo</div>
-        <h4>Classes de visão</h4>
+        <h4>Login e classes</h4>
         <p>
-          Conferência vê tudo e acompanha a pendência sem responder.
-          Devolução vê conferência, fila e as pesquisas de nota e produto.
-          Comprador vê Divergências e as duas pesquisas, e responde.
+          Entrada com senha, visão por classe e envio para pessoa ou classe.
+          A troca de fila já existe e, com o login, aceita só quem responde ou o ADM.
         </p>
       </div>
       <div class="phase">
         <div class="when">Depois</div>
-        <h4>Login, roteamento e app separado</h4>
-        <p>Login prende a classe à pessoa. Fabricante e o exe dos compradores ficam mais adiante.</p>
+        <h4>Planilha, retry e fabricante</h4>
+        <p>Gravar a devolução na planilha usando o link já guardado. Retry do Postgres. Roteamento por fabricante. Sem aplicativo separado.</p>
       </div>
       <div class="phase">
         <div class="when">Etapas 8–10</div>
@@ -592,12 +589,12 @@
           <p>Já existe — evolui com sync e itens.</p>
         </div>
         <div class="plain-box">
-          <h3>Compradores</h3>
-          <p>App novo — pendências Amarelo (depois).</p>
+          <h3>Linhas de compra</h3>
+          <p>Já respondem em Divergências. A classe restringe a linha.</p>
         </div>
         <div class="plain-box">
           <h3>Devolução</h3>
-          <p>Evoluir o atual — pré-nota por produto (depois).</p>
+          <p>Já está na fila, com pré-nota por produto.</p>
         </div>
       </div>
     </section>
@@ -605,23 +602,24 @@
     <section class="card">
       <h2>Próximo alinhamento</h2>
       <p class="lead" style="margin-bottom:10px;">
-        O foco passa às classes de visão no ConferenciaNFs.
+        O foco é o login e as classes de <code>docs/PONTO-CLASSES.md</code>.
       </p>
       <ul>
-        <li>Conferência vê o menu inteiro e não responde pendência na tela de Divergências.</li>
-        <li>Devolução vê conferência, fila, pesquisa de nota e pesquisa de produto.</li>
-        <li>Comprador vê Divergências e as duas pesquisas, e é quem responde.</li>
-        <li>A classe fica na pessoa. Quem usa este PC define a visão deste computador.</li>
+        <li>Entrada com senha. Só o ADM já existe. Até duas classes.</li>
+        <li>Conferência acompanha Divergências e não responde.</li>
+        <li>Devolução vê conferência, fila e as duas pesquisas.</li>
+        <li>Perfumaria, Genéricos/Similares e Referência respondem a própria linha.</li>
+        <li>A troca de fila já existe. Com o login, o destino fica só com quem responde ou com o ADM.</li>
       </ul>
       <div class="badge-row">
         <span class="badge">Documento interno</span>
         <span class="badge">ConferenciaNFs</span>
-        <span class="badge">Atualizado nov/2026</span>
+        <span class="badge">Atualizado dez/2026</span>
       </div>
     </section>
 
     <p class="footer">
-      ConferenciaNFs - Planejamento · Criado por Paulo Margutti · atualizado nov/2026
+      ConferenciaNFs - Planejamento · Criado por Paulo Margutti · atualizado dez/2026
     </p>
   </div>
 </body>

@@ -114,7 +114,20 @@
                     <DataGridTextColumn Header="Enviada em" Binding="{Binding CriadaEm}" Width="120"/>
                     <DataGridTextColumn Header="Respondida em" Binding="{Binding RespondidaEm}" Width="130"/>
                     <DataGridTextColumn Header="Justificativa" Binding="{Binding JustificativaResposta}" Width="180"/>
-                    <DataGridTextColumn Header="Print" Binding="{Binding LinkPrint}" Width="180"/>
+                    <DataGridTemplateColumn Header="Print" Width="180">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding LinkPrint}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center"
+                                           Cursor="Hand"
+                                           TextDecorations="Underline"
+                                           Foreground="{DynamicResource Brush.Accent}"
+                                           ToolTip="Clique para copiar o link."
+                                           MouseLeftButtonUp="LinkPrint_Click"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Header="Passada de" Binding="{Binding TransferidaDeNome}" Width="120"/>
                 </DataGrid.Columns>
             </DataGrid>

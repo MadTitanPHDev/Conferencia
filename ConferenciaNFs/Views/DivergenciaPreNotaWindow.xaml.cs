@@ -48,6 +48,13 @@ public partial class DivergenciaPreNotaWindow : Window
     public string EnviadoPorNome =>
         DataContext is DivergenciaPreNotaViewModel vm ? vm.EnviadoPorNome : string.Empty;
 
+    private void LinkPrintResposta_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (DataContext is DivergenciaPreNotaViewModel viewModel)
+            viewModel.CopiarLinkDaResposta();
+        e.Handled = true;
+    }
+
     private void Cancelar_Click(object sender, RoutedEventArgs e)
     {
         DialogResult = false;

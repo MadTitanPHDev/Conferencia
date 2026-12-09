@@ -4,9 +4,9 @@ App desktop (WPF, .NET 8) para a conferência diária de notas fiscais de entrad
 
 As notas vêm do **VSM (ERP)** em MySQL, somente leitura. Tudo o que a equipe decide — status, observação, fila de devolução — fica em um **PostgreSQL** compartilhado, acessado por várias máquinas ao mesmo tempo.
 
-Versão publicada: **1.0.39** ([release no GitHub](https://github.com/MadTitanPHDev/Conferencia/releases/tag/v1.0.39))
+Versão publicada: **1.0.43** ([release no GitHub](https://github.com/MadTitanPHDev/Conferencia/releases/tag/v1.0.43))
 
-**Onde estamos:** a conferência do dia a dia está em produção. O app sincroniza o VSM no computador autorizado, classifica as notas, envia divergência a uma pessoa, mantém a fila de devoluções com pré-nota e compara preço com a tabela mais recente. A resposta do comprador fica na tela Divergências deste mesmo programa. O núcleo continua o PostgreSQL, sem gravar no VSM. **Adiado de propósito:** retry nas gravações quando o Postgres corta a conexão (`Exception while reading from stream`), faixas de quantidade da tabela Teuto, o relatório em lote de diferença de preços e o aplicativo separado dos compradores.
+**Onde estamos:** a conferência do dia a dia está em produção. O app sincroniza o VSM no computador autorizado, classifica as notas, envia divergência a uma pessoa com o link do print, mantém a fila de devoluções com pré-nota, compara preço e consulta o CMED. A resposta do comprador fica na tela Divergências deste mesmo programa: justificativa obrigatória, lembrete e troca da pendência aberta para outra pessoa. O aviso de item vigiado só permanece enquanto a nota está em branco. O núcleo continua o PostgreSQL, sem gravar no VSM. **Adiado de propósito:** login e classes, gravar a devolução na planilha do Google, retry nas gravações quando o Postgres corta a conexão (`Exception while reading from stream`), faixas de quantidade da tabela Teuto e o relatório em lote de diferença de preços. O aplicativo separado dos compradores saiu do plano.
 
 ---
 
@@ -30,17 +30,16 @@ Versão publicada: **1.0.39** ([release no GitHub](https://github.com/MadTitanPH
 
 ## Próximo passo
 
-Cada pessoa do cadastro passa a ter uma classe. O menu deste PC segue a pessoa escolhida em **Quem usa este PC**.
+A ordem está em `ConferenciaNFs/docs/PONTO-CLASSES.md`. O cadastro e o login vêm primeiro. As classes não são mais as três antigas (Conferência, Devolução e Comprador).
 
-| Classe | O que vê |
+| Ordem | O que entra |
 |---|---|
-| **Conferência** | O menu inteiro, inclusive Configurar e Divergências. Acompanha as pendências. A resposta (**Ficar com a divergência** e **Devolver**) fica reservada ao comprador: os botões somem e o comando é recusado. |
-| **Devolução** | Lojas, a conferência da loja e a fila de Devoluções. Também Pesquisar nota e Pesquisar produto. Na nota continuam o preço, a legenda e a pré-nota. |
-| **Comprador** | Divergências, Pesquisar nota e Pesquisar produto. A resposta da pendência é desta classe. O comprador vê o que foi enviado para ele. A conferência continua vendo o de todos. |
+| **1. Entrada** | Pessoas novas. Só o ADM já existe. Senha em hash no Postgres. Até duas classes: Conferência, Devolução, Perfumaria, Genéricos/Similares e Referência. Na primeira abertura o ADM define a senha. Depois, o último nome deste PC e a senha, com Trocar usuário e Novo cadastro. |
+| **2. Visão** | Conferência vê lojas, conferência, fila e as duas pesquisas, e acompanha Divergências sem responder. Devolução vê lojas, conferência, fila e as pesquisas. As linhas de compra veem as divergências da própria linha e as pesquisas, e respondem. Duas classes somam. Conferência com Perfumaria responde só perfumaria. |
+| **3. Envio** | A conferência manda para uma pessoa ou para uma classe inteira. A primeira resposta (Ficar ou Devolver) encerra para os outros e grava quem respondeu. |
+| **4. Troca** | Já existe na 1.0.43 para qualquer pessoa ativa. Com o login, o destino fica só com quem responde, ou com o ADM. |
 
-Divergências e Configurar ficam de fora do menu de Devolução. Lojas, Devoluções e Configurar ficam de fora do menu do Comprador.
-
-A classe fica gravada na pessoa, no Postgres. Trocar **Quem usa este PC** troca a visão na hora. Um login por pessoa, para que a escolha da classe não seja livre neste computador, fica para a etapa seguinte.
+O aplicativo separado dos compradores não volta. Quem usa este PC continua até o login substituir essa escolha.
 
 ## Como funciona
 
@@ -225,15 +224,17 @@ Mouse: **duplo clique** copia o número ou abre os itens (conforme F12), **scrol
 | **Conferência da loja** | Abre embutida na janela principal. Grade colorida por status, observações, filtros, exportar Excel da loja. Coluna Distribuidora. Interruptor Copiar / Abrir nota (F12). Notas iguais no mesmo status aparecem unificadas na tela, sem mover o dia. |
 | **Itens da nota** | Itens do VSM (e snapshot no Postgres quando já gravados): produto, EAN, quantidade, custo, lote, validade. Mostra a situação do VSM (Em aberto, Finalizada, Reaberta, Devolvido). **Buscar preço** compara com as tabelas importadas. |
 | **Pré-nota** | Ao marcar Vermelho: itens, motivo e classe, gravados no nosso banco. |
-| **Divergências** | Notas amarelas enviadas a uma pessoa. O amarelo só da conferência não entra. O comprador responde por item. A equipe da conferência recebe aviso sonoro quando a pendência é resolvida. Há a lista **Devolvidas pelo comprador**. |
-| **Pré-nota da divergência** | Itens enviados, com comprador e motivo. O item selecionado compara quantidade, preço e desconto da nota com os pedidos da mesma loja no dia da emissão ou da entrada. |
+| **Divergências** | Notas amarelas enviadas a uma pessoa. O envio pede o link do print (Lightshot). O amarelo só da conferência não entra. O comprador responde com justificativa. Uma pendência aberta pode passar para outra pessoa ativa. A equipe da conferência recebe aviso sonoro quando a pendência é resolvida, com volume entre 20% e 100%. Há lembrete a cada 2 horas e a lista **Devolvidas pelo comprador**. |
+| **Pré-nota da divergência** | Itens enviados, com comprador e motivo. O item selecionado compara quantidade, preço e desconto da nota com os pedidos da mesma loja. A resposta mostra o link do print e a passagem para outra pessoa. |
 | **Devoluções** | Fila das notas Vermelho, na mesma janela. Andamento: Enviar XML, Anexar nota, Aguardando dist. Prazo = emissão + dias da distribuidora. Coluna VSM. |
 | **Pesquisar nota** | Busca por número e mostra o status da primeira conferência daquela NF. |
 | **Pesquisar produto** | Busca por EAN no VSM, com período, loja, distribuidora, status, custo mínimo e se o item foi devolvido. A coluna Devolvido é do produto buscado. O limite do VSM é 400 linhas, antes dos filtros locais. |
 | **Gerenciar lojas** | Ordem e nome de exibição dos cards. |
 | **Distribuidoras** | Prazo de devolução por CNPJ e se o prazo é rastreado. O nome exibido prefere o cadastro. |
 | **Importar distribuidoras** | Planilha com CNPJ e Fornecedor. Preenche nome vazio ou que seja só o CNPJ. Não cria CNPJ novo, não muda prazo e não troca um nome já preenchido. O CNPJ 16.619.378/0001-08 permanece Predileta. |
-| **Pessoas** | Cadastro de quem recebe divergência. A equipe da conferência (Paulo, Guilherme, Matheus, João Gabriel) é quem ouve o aviso de resolução. A classe desta pessoa é o próximo passo: ela define o que o menu deste PC mostra. |
+| **Pessoas** | Cadastro de quem recebe divergência. A equipe da conferência (Paulo, Guilherme, Matheus, João Gabriel) é quem ouve o aviso de resolução. Classe e senha são o próximo passo, em `docs/PONTO-CLASSES.md`. |
+| **Consulta CMED** | Preço de fábrica da lista da ANVISA, por EAN, no Postgres. |
+| **Alerta de itens** | Lista de EAN vigiados. Durante o sync do VSM, a nota em branco ganha o aviso na loja e na grade. Nota já conferida não mantém o aviso. |
 | **Motivos** | Cadastro de motivos de devolução. |
 | **Tabelas de preço** | Planilhas compartilhadas. Sem cabeçalho: EAN, nome, preço, preço com ST. Com cabeçalho, a coluna Loja também vale. |
 
@@ -317,7 +318,8 @@ PostgreSQL, criado automaticamente pelo app.
 | `NotasFiscais` | A nota e o que a equipe marcou. `ChaveUnica` = `loja_num_cnpj_diaConferencia_dataCompra`. Também guarda `StatusVsm` e `ReabertaVsm`, lidos do VSM. |
 | `NotaStatusHistorico` | Mudanças de status, observação e origem. |
 | `Devolucoes` | Fila das notas Vermelho (1 por nota). |
-| `PendenciasCompra` / `PendenciaCompraItens` | Divergência enviada a uma pessoa, com status Aberta, Cancelada, Ficou ou Devolvida. |
+| `PendenciasCompra` / `PendenciaCompraItens` | Divergência enviada a uma pessoa, com status Aberta, Cancelada, Ficou ou Devolvida. Guarda justificativa, link do print e de quem a pendência foi passada. |
+| `AlertaItemVigiado` / `AlertaItemDisparo` | EAN vigiado e o aviso já disparado em uma nota. |
 | `Pessoas` | Quem pode receber uma divergência. |
 | `LojaOrdem` | Ordem e nome de exibição dos cards. |
 | `LojaVsmMap` | `CODLOJA` do VSM → apelido da loja. |
@@ -351,13 +353,13 @@ O botão **Buscar preço**, no detalhe da nota, cruza o EAN com as tabelas impor
 3. Gere os pacotes:
 
 ```powershell
-.\scripts\release.ps1 -Version 1.0.39
+.\scripts\release.ps1 -Version 1.0.43
 ```
 
 4. O próprio script publica a release quando chamado com `-CreateGitHubRelease`. As notas saem de um arquivo temporário, para o PowerShell não quebrar o texto. Também dá para publicar à mão com os arquivos de `artifacts\Releases\`.
 
 ```powershell
-.\scripts\release.ps1 -Version 1.0.39 -CreateGitHubRelease
+.\scripts\release.ps1 -Version 1.0.43 -CreateGitHubRelease
 ```
 
 O script publica self-contained win-x64, empacota com Velopack e leva no pacote **apenas** o `app-settings.example.json`. Nem as suas configurações de desenvolvimento nem um `app-settings.json` padrão vão junto — é justamente isso que fazia a configuração do usuário ser zerada a cada atualização.
@@ -374,6 +376,7 @@ O script publica self-contained win-x64, empacota com Velopack e leva no pacote 
 - **Código morto no repositório**: `ResolverChaveDataCompraAsync`, `LimparNotasDoDiaAtualAsync` e as sobrecargas de dia único de `ObterResumoDiaAsync`, `ObterNotasPorLojaAsync` e `ObterTodasNotasPorDataAsync` ficaram sem chamador depois do intervalo De/Até.
 - **`Exception while reading from stream` ao atualizar status.** O Npgsql reaproveita um soquete morto do pool (rede, idle do Postgres). Há retry só na abertura da conexão, não na gravação. Fica para um ajuste posterior (retry na operação + keepalive). Um PC com o Postgres local em `127.0.0.1` reduz a frequência; não elimina sozinho.
 - **Linhas movidas pela 1.0.25 sem backup anterior.** A recuperação automática só restaurou as cinco notas da loja 36 confirmadas pela equipe. As demais possíveis realocações ficam no relatório de dry-run; sem evidência do dia original, não são recriadas.
+- **Um PC da rede não atualiza pelo botão.** A mensagem é falha de SSL com o GitHub. É do Windows ou do antivírus daquela máquina, não da versão. O Setup manual continua valendo; a pasta `%AppData%\ConferenciaNFs` é preservada.
 
 ---
 

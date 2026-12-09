@@ -111,6 +111,8 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
 
     public bool MostrarResposta => _pendenciaId.HasValue && PodeEditar;
 
+    public bool MostrarLinkPrint => _pendenciaId.HasValue;
+
     public string MensagemResultado { get; private set; } = string.Empty;
 
     public string TextoRemetente { get; private set; } = string.Empty;
@@ -543,6 +545,8 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
             IsCarregando = false;
         }
     }
+
+    public void CopiarLinkDaResposta() => CopiarLinkPrint();
 
     private void CopiarLinkPrint()
     {

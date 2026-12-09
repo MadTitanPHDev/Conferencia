@@ -50,6 +50,21 @@
                            Foreground="{DynamicResource Brush.TextPrimary}"
                            TextWrapping="Wrap"
                            Visibility="{Binding TemObservacaoDevolucao, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                <TextBlock Text="Link do print"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource Brush.TextPrimary}"
+                           Margin="0,8,0,2"
+                           Visibility="{Binding TemLinkPrint, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                <TextBlock Text="{Binding TextoLinkPrint}"
+                           FontSize="13"
+                           Cursor="Hand"
+                           TextDecorations="Underline"
+                           Foreground="{DynamicResource Brush.Accent}"
+                           TextWrapping="Wrap"
+                           ToolTip="Clique para copiar o link e colar na planilha."
+                           MouseLeftButtonUp="LinkPrint_Click"
+                           Visibility="{Binding TemLinkPrint, Converter={StaticResource BoolToVisibilityConverter}}"/>
             </StackPanel>
         </DockPanel>
 

@@ -1,6 +1,8 @@
 # Relatório técnico — Consulta CMED/ANVISA e integração ao ConferenciaNFs
 
-**Data:** 16/11/2026
+> Estado em 07/12/2026: a consulta CMED entrou no ConferenciaNFs na versão 1.0.40. Este arquivo permanece o registro técnico de como o protótipo Python foi lido e portado. Não é a lista do que falta fazer. O estado do aplicativo e os próximos passos estão em `PONTO-CLASSES.md` e no `README.md`.
+
+**Data do relatório original:** 16/11/2026
 **Autor:** sessão de engenharia (OpenCode)
 **Escopo:** documentar, função por função, como o aplicativo de teste `consulta-cmed` foi construído e como portá-lo para o `ConferenciaNFs` (C# / .NET 8 / WPF / PostgreSQL), sem escrever nada no ERP VSM.
 

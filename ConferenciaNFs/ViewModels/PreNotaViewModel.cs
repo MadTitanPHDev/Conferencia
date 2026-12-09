@@ -29,13 +29,15 @@ public sealed class PreNotaViewModel : ViewModelBase
         VsmComprasReader? reader,
         NotaFiscal nota,
         PreNotaModo modo = PreNotaModo.Criacao,
-        DevolucaoItem? devolucao = null)
+        DevolucaoItem? devolucao = null,
+        string? linkPrint = null)
     {
         _repository = repository;
         _reader = reader;
         _nota = nota;
         _modo = modo;
         _devolucao = devolucao;
+        LinkPrint = (linkPrint ?? string.Empty).Trim();
         Linhas = new ObservableCollection<PreNotaLinha>();
         LinhasView = CollectionViewSource.GetDefaultView(Linhas);
         LinhasView.Filter = PassaFiltro;
@@ -181,6 +183,32 @@ public sealed class PreNotaViewModel : ViewModelBase
     }
 
     public bool TemObservacaoDevolucao => !string.IsNullOrWhiteSpace(ObservacaoDevolucao);
+
+    public string LinkPrint { get; }
+
+    public bool TemLinkPrint => LinkPrintPendencia.Validar(LinkPrint) is null;
+
+    public string TextoLinkPrint =>
+        TemLinkPrint ? LinkPrint : "Esta pendencia foi enviada sem link de print.";
+
+    public void CopiarLink()
+    {
+        if (!TemLinkPrint)
+        {
+            Mensagem = "Esta pendencia nao tem link de print.";
+            return;
+        }
+
+        try
+        {
+            Clipboard.SetText(LinkPrint);
+            Mensagem = "Link do print copiado.";
+        }
+        catch
+        {
+            Mensagem = "Nao foi possivel copiar o link do print.";
+        }
+    }
 
     public Action? Fechar { get; set; }
 

@@ -215,6 +215,28 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
         return true;
     }
 
+    public bool CopiarLink(PendenciaCompraResumo? item)
+    {
+        var link = item?.LinkPrint?.Trim() ?? string.Empty;
+        if (LinkPrintPendencia.Validar(link) is not null)
+        {
+            Mensagem = "Esta pendencia nao tem link de print.";
+            return false;
+        }
+
+        try
+        {
+            Clipboard.SetText(link);
+            Mensagem = "Link do print copiado.";
+            return true;
+        }
+        catch
+        {
+            Mensagem = "Nao foi possivel copiar o link do print.";
+            return false;
+        }
+    }
+
     public bool CopiarNumeroNotaSelecionada()
     {
         if (Selecionada is null || string.IsNullOrWhiteSpace(Selecionada.NumNota))
@@ -291,7 +313,13 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
             return;
         }
 
-        var janela = new PreNotaWindow(_repository, _reader, nota, PreNotaModo.ConfirmacaoFila, devolucao)
+        var janela = new PreNotaWindow(
+            _repository,
+            _reader,
+            nota,
+            PreNotaModo.ConfirmacaoFila,
+            devolucao,
+            Selecionada?.LinkPrint)
         {
             Owner = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive)
                 ?? Application.Current.MainWindow

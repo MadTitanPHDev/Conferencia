@@ -150,20 +150,19 @@
   <div class="wrap">
 
     <header class="hero">
-      <div class="eyebrow">Documento interno · v1.0.39 · nov/2026</div>
+      <div class="eyebrow">Documento interno · v1.0.43 · dez/2026</div>
       <h1>ConferenciaNFs — funções, bancos e expansão</h1>
       <p>
         Inventário do que o app faz hoje, das tabelas que enxergamos
         (PostgreSQL nosso e MySQL do VSM), do que já foi entregue e de como
-        crescer até o objetivo final: um núcleo de dados nosso com Conferência,
-        Compradores e Devolução — sem gravar no sistema da farmácia.
+        crescer até o objetivo: um núcleo de dados nosso, com conferência,
+        linhas de compra e devolução neste mesmo programa — sem gravar no sistema da farmácia.
       </p>
       <div class="hero-meta">
-        <span class="chip ok">Produção 1.0.39</span>
-        <span class="chip ok">Divergência no mesmo app</span>
-        <span class="chip next">Próximo passo: classes de visão</span>
-        <span class="chip wait">Retry Postgres (stream) adiado</span>
-        <span class="chip wait">App separado dos compradores em espera</span>
+        <span class="chip ok">Produção 1.0.43</span>
+        <span class="chip ok">Divergência, print e troca de fila</span>
+        <span class="chip next">Próximo passo: login e classes</span>
+        <span class="chip wait">Planilha Google e retry Postgres em espera</span>
       </div>
     </header>
 
@@ -184,26 +183,28 @@
     </nav>
 
     <section class="card" id="situacao">
-      <h2>Onde estamos (nov/2026)</h2>
+      <h2>Onde estamos (dez/2026)</h2>
       <p class="lead">
-        Versão em produção: <strong>1.0.39</strong>.
-        A conferência do dia a dia está no ar. O objetivo estratégico não mudou.
+        Versão em produção: <strong>1.0.43</strong>.
+        A conferência do dia a dia está no ar. O objetivo estratégico não mudou: um programa só, VSM só leitura.
       </p>
       <div class="grid-2">
         <div class="plain-box">
           <h3>Já no chão de loja</h3>
           <p>
             Sync VSM no PC autorizado, intervalo De/Até, conferência e devoluções na janela principal,
-            pré-nota, pessoas, divergência enviada ao comprador e resposta em Divergências,
-            comparação de preço, legendas de perfumaria, aviso de prazo e cruzamento com a planilha da loja.
+            pré-nota, pessoas, divergência com link do print, justificativa, lembrete, troca de fila,
+            comparação de preço, consulta CMED, alerta de item em nota ainda em branco,
+            legendas de perfumaria, aviso de prazo e cruzamento com a planilha da loja.
           </p>
         </div>
         <div class="plain-box">
           <h3>Objetivo</h3>
           <p>
-            Núcleo Postgres compartilhado. As três frentes continuam neste exe até as classes
-            de visão entrarem. VSM só leitura. O app separado dos compradores, o login por pessoa,
-            o retry do Postgres, o relatório de preço em lote e o SEFAZ ficam para depois.
+            Núcleo Postgres compartilhado. O próximo passo é o login e as classes
+            de <code>ConferenciaNFs/docs/PONTO-CLASSES.md</code>. VSM só leitura.
+            Gravar a devolução na planilha do Google, o retry do Postgres e o SEFAZ ficam sem data.
+            O aplicativo separado dos compradores saiu do plano.
           </p>
         </div>
       </div>
@@ -240,7 +241,7 @@ Nunca INSERT/UPDATE/DELETE no VSM.</pre>
     <!-- ========== FUNÇÕES ========== -->
     <section class="card" id="funcoes">
       <h2>Funções atuais (todas as telas)</h2>
-      <p class="lead">Versão em produção: <strong>1.0.39</strong>. App desktop WPF .NET 8, várias máquinas no mesmo banco. Conferência, devoluções e divergências abrem na janela principal.</p>
+      <p class="lead">Versão em produção: <strong>1.0.43</strong>. App desktop WPF .NET 8, várias máquinas no mesmo banco. Conferência, devoluções e divergências abrem na janela principal.</p>
 
       <h3>1. Tela inicial (lojas do dia)</h3>
       <ul>
@@ -426,8 +427,7 @@ Nunca INSERT/UPDATE/DELETE no VSM.</pre>
     <section class="card" id="vsm">
       <h2>MySQL VSM — o que o app enxerga</h2>
       <p class="lead">
-        Leitura em <code>myouro</code>. Nada é gravado lá. Tabelas de pedido existem no ERP
-        mas <strong>ainda não são usadas</strong> no app (cruzamento pedido↔NF está em espera).
+        Leitura em <code>myouro</code>. Nada é gravado lá. Pedido e itens de pedido entram na comparação da divergência. O desempate pelo preço unitário da nota continua de fora.
       </p>
 
       <h3>compras</h3>
@@ -553,26 +553,36 @@ Nunca INSERT/UPDATE/DELETE no VSM.</pre>
           Release em <a href="https://github.com/MadTitanPHDev/Conferencia/releases/tag/v1.0.39">v1.0.39</a>.
         </p>
       </div>
+      <div class="phase done">
+        <div class="when">v1.0.40–1.0.43</div>
+        <h4>Fila, CMED, print, alerta e troca</h4>
+        <p>
+          A devolução só se conclui na fila. Consulta CMED. A faixa da nota mostra o item devolvido ou o enviado.
+          O pedido aparece na divergência. Lembrete de 2 horas. Justificativa obrigatória.
+          Volume do aviso entre 20% e 100%. Link do print do Lightshot no envio.
+          Aviso de item vigiado só em nota em branco. Pendência aberta pode passar para outra pessoa ativa.
+          Release em <a href="https://github.com/MadTitanPHDev/Conferencia/releases/tag/v1.0.43">v1.0.43</a>.
+        </p>
+      </div>
     </section>
 
     <!-- ========== PLANEJADO ========== -->
     <section class="card" id="planejado">
       <h2>O que está planejado (objetivo final)</h2>
       <p class="lead">
-        Meta: um <strong>núcleo Postgres</strong> e três frentes — Conferência (já existe),
-        Compradores (app novo) e Devolução (esta tela, já com pré-nota) — lendo o VSM só quando preciso.
+        Meta: um <strong>núcleo Postgres</strong> e um só programa — conferência, linhas de compra e devolução —
+        lendo o VSM só quando preciso.
       </p>
       <pre class="arch">                    MySQL VSM (somente leitura)
                               │
                               ▼
                  PostgreSQL (núcleo de vocês)
-        notas · itens copiados · usuários · auditoria
-        pendências comprador · pré-notas · histórico
-                 │            │            │
-                 ▼            ▼            ▼
-           Conferência    Compradores    Devolução
-           (este app)     (app novo)     (esta tela,
-                                          já com itens)</pre>
+        notas · itens · pessoas · classes · auditoria
+        pendências · pré-notas · alertas · histórico
+                              │
+                              ▼
+                       ConferenciaNFs
+              conferência, linhas de compra e devolução</pre>
 
       <div class="phase done">
         <div class="when">Etapa 3 · feita (1.0.10–1.0.20)</div>
@@ -586,41 +596,45 @@ Nunca INSERT/UPDATE/DELETE no VSM.</pre>
         <div class="when">Etapa 4 · feita neste app (1.0.31–1.0.39)</div>
         <h4>Divergência no mesmo programa</h4>
         <p>
-          Amarelo pode ir a uma pessoa, com item e motivo. A resposta Ficou ou Devolvida
-          fica em Divergências. A equipe da conferência recebe aviso. A comparação com o
-          pedido e o Buscar preço também estão neste exe.
+          Amarelo pode ir a uma pessoa, com item, motivo e link do print. A resposta Ficou ou Devolvida
+          exige justificativa e fica em Divergências. A pendência aberta pode passar para outra pessoa.
+          A equipe da conferência recebe aviso. A comparação com o pedido, o CMED e o Buscar preço
+          também estão neste exe.
         </p>
       </div>
       <div class="phase now">
         <div class="when">Próximo passo</div>
-        <h4>Classes no mesmo aplicativo</h4>
+        <h4>Login e classes, nesta ordem</h4>
         <p>
-          Cada pessoa do cadastro ganha uma classe. O menu deste PC segue Quem usa este PC.
+          O detalhe está em <code>ConferenciaNFs/docs/PONTO-CLASSES.md</code>.
         </p>
         <p style="margin-top:8px;">
-          <strong>Conferência</strong> vê o menu inteiro, inclusive Configurar e Divergências.
-          Acompanha a lista. Ficar com a divergência e Devolver ficam ocultos e o comando é recusado.
+          <strong>1. Entrada.</strong> Só o ADM já existe. Senha em hash. Até duas classes:
+          Conferência, Devolução, Perfumaria, Genéricos/Similares e Referência.
+          Primeira abertura define a senha do ADM. Depois, último nome deste PC e senha.
         </p>
         <p style="margin-top:8px;">
-          <strong>Devolução</strong> vê Lojas, a conferência da loja, a fila de Devoluções,
-          Pesquisar nota e Pesquisar produto. Na nota continuam preço, legenda e pré-nota.
-          Divergências e Configurar ficam fora do menu.
+          <strong>2. Visão.</strong> Conferência acompanha Divergências e não responde.
+          Devolução vê lojas, conferência, fila e as pesquisas.
+          As três linhas de compra respondem a própria linha e usam as pesquisas.
+          Duas classes somam. Conferência com Perfumaria responde só perfumaria.
         </p>
         <p style="margin-top:8px;">
-          <strong>Comprador</strong> vê Divergências, Pesquisar nota e Pesquisar produto.
-          A resposta da pendência é desta classe. O comprador vê o que foi enviado para ele.
-          A conferência continua vendo o de todos. Lojas, Devoluções e Configurar ficam fora do menu.
+          <strong>3. Envio.</strong> Para uma pessoa ou para a classe inteira.
+          A primeira resposta encerra para os outros e grava quem respondeu.
+          O link do print continua obrigatório.
         </p>
         <p style="margin-top:8px;">
-          A classe fica gravada na pessoa, no Postgres. Trocar Quem usa este PC troca a visão na hora.
+          <strong>4. Troca.</strong> Já existe para qualquer pessoa ativa.
+          Com o login, o destino fica só com quem responde, ou com o ADM.
         </p>
       </div>
       <div class="phase">
         <div class="when">Etapa seguinte</div>
         <h4>Login e auditoria</h4>
         <p>
-          O login prende a classe à pessoa que entrou, para que a escolha não seja livre neste computador.
-          A trilha guarda quem fez, em qual frente, a ação, o valor anterior, o valor novo, a data e a nota ou o item.
+          O login é o passo 1 acima, não uma etapa solta depois das classes.
+          A trilha, depois dele, guarda quem fez, a ação, o valor anterior, o valor novo, a data e a nota ou o item.
         </p>
       </div>
       <div class="phase">
@@ -633,13 +647,11 @@ Nunca INSERT/UPDATE/DELETE no VSM.</pre>
       </div>
       <div class="phase wait">
         <div class="when">Em espera — não implementar agora</div>
-        <h4>Cruzar pedido salvo ↔ NF</h4>
+        <h4>Pedido na tela já existe</h4>
         <p>
-          Combinado em set/2026 e deixado de lado. Viável: o VSM tem pedido/itens
-          com o mesmo CNPJ. CNPJ sozinho não basta; o cruzamento útil é loja + CNPJ +
-          itens/qtd + janela de data. Quando um produto só entra por uma distribuidora
-          e há um pedido aberto, o “bate / bate em parte / não achou” fica confiável.
-          Volta quando você pedir.
+          Desde a 1.0.41 a divergência mostra o pedido da mesma loja que cobre os produtos da nota.
+          Continuam em espera o relatório em lote e as faixas de quantidade da Teuto.
+          O desempate pelo preço unitário foi investigado e ficou como está.
         </p>
       </div>
       <div class="phase wait">
@@ -682,7 +694,7 @@ Nunca INSERT/UPDATE/DELETE no VSM.</pre>
         <li><strong>VSM só leitura.</strong> Toda decisão (status, pré-nota, resposta do comprador) mora no Postgres.</li>
         <li><strong>Uma identidade de nota.</strong> Continuar com loja + número + CNPJ + dia, mais <code>CodCompra</code> e chave NFe quando existirem.</li>
         <li><strong>Itens copiados quando a pré-nota precisa.</strong> Snapshot em <code>ItensNota</code> / <code>DevolucaoItens</code>. Detalhe ainda pode ler o VSM na hora.</li>
-        <li><strong>Um banco, classes neste exe.</strong> O próximo passo limita o menu pela classe da pessoa. O aplicativo separado dos compradores continua previsto depois, no mesmo Postgres.</li>
+        <li><strong>Um banco, um programa.</strong> O próximo passo é o login e a classe da pessoa. O aplicativo separado dos compradores saiu do plano.</li>
         <li><strong>CSV permanece plano B</strong> até o sync estar inquestionável na rotina.</li>
       </ol>
 
@@ -691,9 +703,9 @@ Nunca INSERT/UPDATE/DELETE no VSM.</pre>
         <p><strong>1. Snapshot de itens no Postgres — feito.</strong> Tabela <code>ItensNota</code>.</p>
         <p><strong>2. Pré-nota de devolução — feito.</strong> Vermelho abre itens; <code>DevolucaoItens</code> na fila.</p>
         <p><strong>3. Pendência de comprador — feita neste app.</strong> Amarelo envia itens e destino. Tabelas <code>Pessoas</code>, <code>PendenciasCompra</code>. A resposta fica em Divergências.</p>
-        <p><strong>4. Classes de visão — próximo passo.</strong> Conferência vê tudo e acompanha a pendência sem responder. Devolução vê conferência, fila e as pesquisas de nota e produto. Comprador vê Divergências e as duas pesquisas, e responde. A classe fica na pessoa.</p>
-        <p><strong>5. Login</strong> — depois das classes, para a visão não depender de quem foi escolhido em Quem usa este PC. Auditoria: usuário, frente, ação, antes/depois, data.</p>
-        <p><strong>6. Técnico (depois)</strong> — retry/keepalive no Postgres. Pedido↔NF em lote, faixa Teuto e SEFAZ só se você pedir.</p>
+        <p><strong>4. Login e classes — próximo passo.</strong> Ordem em <code>docs/PONTO-CLASSES.md</code>: entrada com senha, visão por classe, envio para pessoa ou classe, e a troca de fila restrita a quem responde.</p>
+        <p><strong>5. Auditoria</strong> — depois do login: usuário, ação, antes/depois, data.</p>
+        <p><strong>6. Sem data</strong> — planilha do Google com o link já guardado, retry do Postgres, faixa Teuto, relatório de preço em lote, fabricante. SEFAZ só se for pedido.</p>
       </div>
 
       <h3>O que já está pronto para encaixar</h3>
@@ -707,15 +719,14 @@ Nunca INSERT/UPDATE/DELETE no VSM.</pre>
       </ul>
 
       <div class="callout ok">
-        <strong>Resumo:</strong> snapshot, pré-nota e divergência já existem neste exe.
-        O próximo passo é a classe da pessoa limitar o menu: conferência acompanha
-        sem responder, devolução fica na conferência e na fila, comprador responde
-        em Divergências. Login, app separado, retry do Postgres e SEFAZ vêm depois.
+        <strong>Resumo:</strong> snapshot, pré-nota, divergência, print, alerta e troca de fila já existem neste exe.
+        O próximo passo é o login e as classes de <code>PONTO-CLASSES.md</code>.
+        Planilha do Google, retry do Postgres e SEFAZ ficam sem data.
       </div>
     </section>
 
     <p class="footer">
-      ConferenciaNFs · Documentação interna · v1.0.39 · nov/2026 · Criado para a equipe de conferência
+      ConferenciaNFs · Documentação interna · v1.0.43 · dez/2026 · Criado para a equipe de conferência
     </p>
   </div>
 </body>

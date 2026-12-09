@@ -13,10 +13,11 @@ public partial class PreNotaWindow : Window
         VsmComprasReader? reader,
         NotaFiscal nota,
         PreNotaModo modo = PreNotaModo.Criacao,
-        DevolucaoItem? devolucao = null)
+        DevolucaoItem? devolucao = null,
+        string? linkPrint = null)
     {
         InitializeComponent();
-        var vm = new PreNotaViewModel(repository, reader, nota, modo, devolucao);
+        var vm = new PreNotaViewModel(repository, reader, nota, modo, devolucao, linkPrint);
         vm.Fechar = () =>
         {
             DialogResult = true;
@@ -34,6 +35,13 @@ public partial class PreNotaWindow : Window
 
     public IReadOnlyList<DevolucaoItemPreNota> ItensGravados =>
         DataContext is PreNotaViewModel vm ? vm.ItensGravados : [];
+
+    private void LinkPrint_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (DataContext is PreNotaViewModel viewModel)
+            viewModel.CopiarLink();
+        e.Handled = true;
+    }
 
     private void Cancelar_Click(object sender, RoutedEventArgs e)
     {
