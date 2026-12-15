@@ -1,0 +1,7 @@
+# Regras Inegociáveis do Projeto ConferenciaNFs
+1. NUNCA grave dados no MySQL (VSM). Ele é estritamente somente leitura.
+2. NUNCA mova ou apague linhas de `NotasFiscais` de um `DiaConferencia` anterior durante a sincronização de um novo dia. Dias passados são históricos e imutáveis.
+3. Na herança de status, olhe SOMENTE para dias estritamente anteriores ao dia sincronizado. Data de emissão antiga sozinha NUNCA transforma nota em Laranja.
+4. Datas (`DiaConferencia`, `DataCompra`, `DataEmissao`) são strings `dd/MM/yyyy`. Use `= ANY(@Dias)` e nunca `BETWEEN` no SQL.
+5. Nunca comite credenciais em `app-settings.json`.
+6. Sempre rode `dotnet test ConferenciaNFs.Tests/ConferenciaNFs.Tests.csproj` após alterar regras de negócio.
