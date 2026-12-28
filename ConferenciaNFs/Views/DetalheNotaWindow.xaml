@@ -26,6 +26,9 @@
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="TextBlock.TextAlignment" Value="Center"/>
+            <!-- O texto segue a cor da linha, que muda com o resultado de "Buscar preço". -->
+            <Setter Property="Foreground"
+                    Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=DataGridRow}}"/>
         </Style>
         <Style x:Key="DetalheNotaCellTextoStyle" TargetType="TextBlock">
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -224,7 +227,7 @@
                     </Style>
                 </DataGrid.RowStyle>
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="Enviar" Width="64">
+                    <DataGridTemplateColumn Header="Enviar" Width="64" MinWidth="64">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <CheckBox IsChecked="{Binding Selecionado, UpdateSourceTrigger=PropertyChanged}"
