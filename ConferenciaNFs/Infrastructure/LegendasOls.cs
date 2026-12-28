@@ -1,4 +1,5 @@
 using System.Globalization;
+using ConferenciaNFs.Models;
 
 namespace ConferenciaNFs.Infrastructure;
 
@@ -83,20 +84,22 @@ public static class LegendasOls
     private static LegendaOlsColuna Coluna(string pessoa, params string[] itens) =>
         new() { Pessoa = pessoa, Itens = itens.OrderBy(i => i, Ordem).ToArray() };
 
-    /// <summary>Lojas em ordem crescente do numero.</summary>
-    private static LegendaOlsColuna ColunaLojas(string pessoa, int inicio, int fim)
-    {
-        var linhas = new List<string>();
-        for (var cod = inicio; cod <= fim; cod++)
-        {
-            var loja = LojaVsmMapSeed.Lojas.FirstOrDefault(l => l.CodLoja == cod);
-            linhas.Add(loja is null ? cod.ToString() : $"{cod} {loja.NomeExibicao}");
-        }
-
-        return new LegendaOlsColuna
+    /// <summary>
+    /// Lojas em ordem crescente do numero que aparece na tela do VSM (LojaOrdemSeed).
+    /// Nas lojas 2 a 5 ele nao e o CODLOJA gravado no banco, que so serve para as consultas.
+    /// </summary>
+    private static LegendaOlsColuna ColunaLojas(string pessoa, int inicio, int fim) =>
+        new()
         {
             Pessoa = pessoa,
-            Itens = linhas
+            Itens = LojaOrdemSeed.LojasPadrao
+                .Where(l => l.NumeroOrdem >= inicio && l.NumeroOrdem <= fim)
+                .OrderBy(l => l.NumeroOrdem)
+                .Select(l => $"{l.NumeroOrdem} {NomeDaLoja(l)}")
+                .ToArray()
         };
-    }
+
+    private static string NomeDaLoja(LojaOrdem loja) =>
+        LojaVsmMapSeed.Lojas.FirstOrDefault(l => l.ApelidoLoja == loja.ApelidoLoja)?.NomeExibicao
+        ?? loja.NomeExibicao;
 }
