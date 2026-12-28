@@ -25,6 +25,10 @@ public sealed partial class NotaFiscalRepository
             throw new InvalidOperationException(
                 "ConnectionString do PostgreSQL nao configurada. Edite app-settings.json na pasta do aplicativo.");
 
+        // Antes de qualquer conexao: InicializarBanco cria e ajusta tabelas.
+        if (ModoTeste.Ativo)
+            ModoTeste.ExigirBancoDeTeste(connectionString);
+
         _connectionString = NormalizarConnectionString(connectionString.Trim());
         InicializarBanco();
     }

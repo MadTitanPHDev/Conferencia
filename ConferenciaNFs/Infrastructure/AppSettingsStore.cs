@@ -28,7 +28,9 @@ public sealed class AppSettingsStore
     /// </summary>
     public string CaminhoArquivo => _settingsPath;
 
-    public static string PastaDados => Path.Combine(
+    public static string PastaDados => ModoTeste.Ativo ? ModoTeste.PastaDados : PastaDadosInstalado;
+
+    private static string PastaDadosInstalado => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "ConferenciaNFs");
 
@@ -49,6 +51,16 @@ public sealed class AppSettingsStore
                 return destino;
 
             Directory.CreateDirectory(PastaDados);
+
+            if (ModoTeste.Ativo)
+            {
+                // Le a configuracao do app instalado sem alterar o arquivo dela.
+                var instalada = Ler(Path.Combine(PastaDadosInstalado, NomeArquivo));
+                if (instalada is not null)
+                    SalvarEm(destino, ModoTeste.CriarConfiguracao(instalada));
+
+                return destino;
+            }
 
             // Primeira execucao no local novo: herda o arquivo que estava na pasta do app e,
             // se nao houver nenhum, parte do exemplo distribuido junto com o pacote.
@@ -79,7 +91,7 @@ public sealed class AppSettingsStore
     {
         var settings = Ler(_settingsPath) ?? new AppSettings();
 
-        if (CompletarComExemplo(settings))
+        if (!ModoTeste.Ativo && CompletarComExemplo(settings))
             SalvarEm(_settingsPath, settings);
 
         return settings;
