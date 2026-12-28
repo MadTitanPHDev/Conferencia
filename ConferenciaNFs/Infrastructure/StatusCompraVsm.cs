@@ -11,6 +11,9 @@ public static class StatusCompraVsm
     public const string Finalizada = "F";
     public const string Devolvido = "D";
 
+    public static bool EstaAberta(string? status)
+        => string.Equals((status ?? string.Empty).Trim(), Aberta, StringComparison.OrdinalIgnoreCase);
+
     public static string Rotulo(string? status, string? reaberta)
     {
         var letra = (status ?? string.Empty).Trim().ToUpperInvariant();

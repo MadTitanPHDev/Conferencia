@@ -62,6 +62,43 @@ public sealed class ItemNotaPrecoLinha : ViewModelBase
         OnPropertyChanged(string.Empty);
     }
 
+    // Outras notas em aberto da loja com o mesmo produto. Vazio = nenhuma, ou ainda nao lido.
+    public bool TemOutrasNotas => OutrasNotas.Count > 0;
+    public decimal? OutrasQuantidade { get; private set; }
+    public string OutrasTexto { get; private set; } = string.Empty;
+    public string OutrasNumeros { get; private set; } = string.Empty;
+    public string OutrasTotalTexto { get; private set; } = string.Empty;
+    public IReadOnlyList<OutraNotaDetalhe> OutrasNotas { get; private set; } = [];
+
+    /// <param name="estaNota">Linha desta nota no quadro de detalhes.</param>
+    /// <param name="quantidadeDestaNota">Zero quando esta nota ja foi finalizada.</param>
+    public void AplicarOutrasNotas(
+        IReadOnlyList<NotaAbertaProdutoVsm> outras,
+        OutraNotaDetalhe estaNota,
+        decimal quantidadeDestaNota,
+        DateTime hoje)
+    {
+        if (outras.Count == 0)
+            return;
+
+        OutrasQuantidade = outras.Sum(o => o.Quantidade);
+        OutrasTexto = OutrasNotasAbertas.TextoTotal(outras);
+        OutrasNumeros = OutrasNotasAbertas.TextoNumeros(outras);
+        OutrasTotalTexto = EstoqueSugestao.TextoQuantidade(OutrasQuantidade.Value + quantidadeDestaNota);
+        OutrasNotas =
+        [
+            estaNota,
+            .. outras.Select(o => new OutraNotaDetalhe(
+                o.NumNota,
+                o.NomeForn.Length > 0 ? o.NomeForn : o.CnpjForn,
+                OutrasNotasAbertas.TextoData(o.DataCompra, hoje),
+                EstoqueSugestao.TextoQuantidade(o.Quantidade),
+                OutrasNotasAbertas.EhAntiga(o.DataCompra, hoje)))
+        ];
+
+        OnPropertyChanged(string.Empty);
+    }
+
     public string EanParaCruzar
     {
         get

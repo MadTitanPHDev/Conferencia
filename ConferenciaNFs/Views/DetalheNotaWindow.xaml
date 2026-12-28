@@ -84,6 +84,31 @@
                 </MultiDataTrigger>
             </Style.Triggers>
         </Style>
+        <!-- Como no estoque, a cor propria so vale enquanto "Buscar preço" nao pinta a linha. -->
+        <Style x:Key="OutrasNotasCellStyle" TargetType="DataGridCell" BasedOn="{StaticResource DetalheNotaCellStyle}">
+            <Setter Property="Padding" Value="4,2"/>
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding TemOutrasNotas}" Value="True"/>
+                        <Condition Binding="{Binding ComparacaoResultado}" Value="{x:Null}"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="{DynamicResource Brush.OutrasNotasBg}"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="OutrasNotasTotalStyle" TargetType="TextBlock" BasedOn="{StaticResource DetalheNotaCellTextoStyle}">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding TemOutrasNotas}" Value="True"/>
+                        <Condition Binding="{Binding ComparacaoResultado}" Value="{x:Null}"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.OutrasNotasFg}"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
 
     <Grid x:Name="RaizConteudo" Margin="16,12">
@@ -98,6 +123,7 @@
 
         <Grid Grid.Row="0" Margin="0,0,0,10">
             <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
@@ -162,6 +188,15 @@
                         FontSize="12"
                         Click="Fechar_Click"/>
             </StackPanel>
+
+            <TextBlock Grid.Row="2" Grid.ColumnSpan="3"
+                       Text="{Binding ResumoOutrasNotas}"
+                       Foreground="{DynamicResource Brush.OutrasNotasFg}"
+                       FontSize="13"
+                       FontWeight="SemiBold"
+                       Margin="2,8,0,0"
+                       TextWrapping="Wrap"
+                       Visibility="{Binding ResumoOutrasNotas, Converter={StaticResource StringNotEmptyToVisibilityConverter}}"/>
         </Grid>
 
         <Border Grid.Row="1"
@@ -260,6 +295,64 @@
                                         Width="80"
                                         MinWidth="70"
                                         ElementStyle="{StaticResource DetalheNotaCellTextoStyle}"/>
+                    <DataGridTemplateColumn SortMemberPath="OutrasQuantidade"
+                                            CanUserSort="True"
+                                            Width="172"
+                                            MinWidth="130"
+                                            CellStyle="{StaticResource OutrasNotasCellStyle}">
+                        <DataGridTemplateColumn.Header>
+                            <TextBlock Text="Outras em aberto" ToolTip="Quanto deste produto está em outras notas em aberto desta loja, com entrada nos últimos 30 dias. Compras de consumo não contam."/>
+                        </DataGridTemplateColumn.Header>
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="Transparent" ToolTipService.IsEnabled="{Binding TemOutrasNotas}" ToolTipService.ShowDuration="60000">
+                                    <Border.ToolTip>
+                                        <ToolTip MaxWidth="700">
+                                            <StackPanel Grid.IsSharedSizeScope="True" TextBlock.TextAlignment="Left">
+                                                <TextBlock Text="{Binding NomeProd}" FontWeight="Bold" Margin="0,0,0,4"/>
+                                                <ItemsControl ItemsSource="{Binding OutrasNotas}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid Margin="0,2">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Nota"/>
+                                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Fornecedor"/>
+                                                                    <ColumnDefinition Width="Auto" SharedSizeGroup="Entrada"/>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Text="{Binding Nota}" Margin="0,0,16,0"/>
+                                                                <TextBlock Grid.Column="1" Text="{Binding Fornecedor}" Margin="0,0,16,0"/>
+                                                                <TextBlock Grid.Column="2" Text="{Binding Entrada}" Margin="0,0,16,0">
+                                                                    <TextBlock.Style>
+                                                                        <Style TargetType="TextBlock">
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding Antiga}" Value="True">
+                                                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.EstoqueAntigo}"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </TextBlock.Style>
+                                                                </TextBlock>
+                                                                <TextBlock Grid.Column="3" Text="{Binding Quantidade}" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <DockPanel Margin="0,4,0,0">
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding OutrasTotalTexto}" FontWeight="Bold"/>
+                                                    <TextBlock Text="Total em aberto" FontWeight="Bold"/>
+                                                </DockPanel>
+                                            </StackPanel>
+                                        </ToolTip>
+                                    </Border.ToolTip>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding OutrasTexto}" Style="{StaticResource OutrasNotasTotalStyle}"/>
+                                        <TextBlock Text="{Binding OutrasNumeros}" Style="{StaticResource DetalheNotaCellTextoStyle}" FontSize="11"/>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn Binding="{Binding EstoqueTexto, Mode=OneWay}"
                                         SortMemberPath="EstoqueValor"
                                         IsReadOnly="True"

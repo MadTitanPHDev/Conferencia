@@ -246,6 +246,59 @@ public sealed class VsmComprasReader
         return new EstoqueDaNota(entrada, EstoqueSugestao.MaisRecentes(linhas, entrada));
     }
 
+    /// <summary>
+    /// Outras notas em aberto da mesma loja que trazem os produtos informados, com entrada
+    /// nos ultimos 30 dias. Compras de consumo ficam de fora. Nao grava nada no ERP.
+    /// </summary>
+    public async Task<IReadOnlyList<NotaAbertaProdutoVsm>> ListarOutrasNotasAbertasAsync(
+        int codCompra,
+        IReadOnlyCollection<int> produtos,
+        DateTime hoje,
+        CancellationToken cancellationToken = default)
+    {
+        var codigos = produtos.Where(p => p > 0).Distinct().ToArray();
+        if (codCompra <= 0 || codigos.Length == 0)
+            return [];
+
+        await using var connection = CriarConexao();
+        await connection.OpenAsync(cancellationToken);
+
+        var linhas = await connection.QueryAsync<NotaAbertaProdutoVsm>(new CommandDefinition(
+            """
+            SELECT
+                i.CODPROD                 AS CodProd,
+                c.CODCOMPRA               AS CodCompra,
+                c.NUMNOTA                 AS NumNota,
+                COALESCE(c.CNPJFORN, '')  AS CnpjForn,
+                c.DATACOMPRA              AS DataCompra,
+                SUM(i.QUANTITEMCOMPRA)    AS Quantidade
+            FROM compras atual
+            INNER JOIN compras c
+                ON c.CODLOJA = atual.CODLOJA
+               AND c.CODCOMPRA <> atual.CODCOMPRA
+            INNER JOIN itens_compra i
+                ON i.CODCOMPRA = c.CODCOMPRA
+            WHERE atual.CODCOMPRA = @CodCompra
+              AND c.STATUS = @Aberta
+              AND c.DATACOMPRA >= @Inicio
+              AND c.IDTIPOOPERACAO <> @Consumo
+              AND i.CODPROD IN @Codigos
+            GROUP BY i.CODPROD, c.CODCOMPRA, c.NUMNOTA, c.CNPJFORN, c.DATACOMPRA
+            """,
+            new
+            {
+                CodCompra = codCompra,
+                StatusCompraVsm.Aberta,
+                Inicio = hoje.Date.AddDays(-OutrasNotasAbertas.DiasLimite),
+                Consumo = OutrasNotasAbertas.OperacaoConsumo,
+                Codigos = codigos
+            },
+            commandTimeout: 30,
+            cancellationToken: cancellationToken));
+
+        return linhas.AsList();
+    }
+
     private sealed class CompraEntradaConsulta
     {
         public int CodLoja { get; set; }

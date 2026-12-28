@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
 using ConferenciaNFs.Data;
@@ -16,6 +17,7 @@ public sealed class DetalheNotaViewModel : ViewModelBase
     private bool _estaVazio = true;
     private string _mensagemStatus = "Carregando itens...";
     private string _situacaoVsm = "VSM: —";
+    private string _resumoOutrasNotas = string.Empty;
     private ItemNotaPrecoLinha? _itemSelecionado;
     private Pessoa? _compradorLote;
     private string _motivoLote = string.Empty;
@@ -98,6 +100,13 @@ public sealed class DetalheNotaViewModel : ViewModelBase
     {
         get => _situacaoVsm;
         private set => SetProperty(ref _situacaoVsm, value);
+    }
+
+    /// <summary>Vazio quando nenhum produto se repete.</summary>
+    public string ResumoOutrasNotas
+    {
+        get => _resumoOutrasNotas;
+        private set => SetProperty(ref _resumoOutrasNotas, value);
     }
 
     public bool IsCarregando
@@ -265,7 +274,75 @@ public sealed class DetalheNotaViewModel : ViewModelBase
     private async Task CarregarAsync()
     {
         await CarregarItensAsync();
-        await CarregarEstoqueAsync();
+        await Task.WhenAll(CarregarEstoqueAsync(), CarregarOutrasNotasAsync());
+    }
+
+    /// <summary>Mesmo produto em outras notas em aberto da loja, de qualquer dia.</summary>
+    private async Task CarregarOutrasNotasAsync()
+    {
+        var codCompra = _nota.CodCompra ?? 0;
+        if (_reader is null || codCompra <= 0 || Itens.Count == 0)
+            return;
+
+        try
+        {
+            var hoje = DateTime.Today;
+            var linhas = Itens.ToList();
+            var achadas = await _reader.ListarOutrasNotasAbertasAsync(
+                codCompra,
+                linhas.Select(i => i.CodProd).ToList(),
+                hoje);
+            await PreencherFornecedoresAsync(achadas);
+
+            var porProduto = OutrasNotasAbertas.PorProduto(achadas, codCompra, hoje);
+            var emAberto = StatusCompraVsm.EstaAberta(_nota.StatusVsm);
+            var temEntrada = DateTime.TryParseExact(
+                _nota.DataCompra, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var entrada);
+            foreach (var grupo in linhas.GroupBy(l => l.CodProd))
+            {
+                if (!porProduto.TryGetValue(grupo.Key, out var outras))
+                    continue;
+
+                // O mesmo produto pode vir em duas linhas desta nota.
+                var quantidade = grupo.Sum(l => l.QuantItemCompra);
+                var estaNota = new OutraNotaDetalhe(
+                    $"{_nota.NumNota} (esta nota)",
+                    string.IsNullOrWhiteSpace(_nota.NomeForn) ? _nota.CnpjForn ?? string.Empty : _nota.NomeForn,
+                    !emAberto ? StatusCompraVsm.Rotulo(_nota.StatusVsm, _nota.ReabertaVsm) : temEntrada ? OutrasNotasAbertas.TextoData(entrada, hoje) : string.Empty,
+                    EstoqueSugestao.TextoQuantidade(quantidade),
+                    Antiga: emAberto && temEntrada && OutrasNotasAbertas.EhAntiga(entrada, hoje));
+                foreach (var linha in grupo)
+                    linha.AplicarOutrasNotas(outras, estaNota, emAberto ? quantidade : 0, hoje);
+            }
+
+            ResumoOutrasNotas = OutrasNotasAbertas.TextoResumo(porProduto.Count);
+        }
+        catch
+        {
+            // So informativo: sem ele, a conferencia segue normal.
+            MensagemStatus += " Outras notas em aberto indisponiveis agora.";
+        }
+    }
+
+    private async Task PreencherFornecedoresAsync(IReadOnlyList<NotaAbertaProdutoVsm> notas)
+    {
+        if (_repository is null || notas.Count == 0)
+            return;
+
+        try
+        {
+            var resumo = await _repository.ObterResumoPorCodCompraAsync(
+                notas.Select(n => n.CodCompra).Distinct().ToList());
+            foreach (var nota in notas)
+            {
+                if (resumo.TryGetValue(nota.CodCompra, out var dados))
+                    nota.NomeForn = dados.NomeForn;
+            }
+        }
+        catch
+        {
+            // Sem o nome, o quadro mostra o CNPJ.
+        }
     }
 
     /// <summary>Roda depois dos itens: a lista aparece sem esperar o estoque.</summary>
