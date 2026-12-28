@@ -4,7 +4,7 @@ App desktop (WPF, .NET 8) para a conferência diária de notas fiscais de entrad
 
 As notas vêm do **VSM (ERP)** em MySQL, somente leitura. Tudo o que a equipe decide — status, observação, fila de devolução — fica em um **PostgreSQL** compartilhado, acessado por várias máquinas ao mesmo tempo.
 
-Versão publicada: **1.0.43** ([release no GitHub](https://github.com/MadTitanPHDev/Conferencia/releases/tag/v1.0.43))
+Versão publicada: **1.0.45** ([release no GitHub](https://github.com/MadTitanPHDev/Conferencia/releases/tag/v1.0.45))
 
 **Onde estamos:** a conferência do dia a dia está em produção. O app sincroniza o VSM no computador autorizado, classifica as notas, envia divergência a uma pessoa com o link do print, mantém a fila de devoluções com pré-nota, compara preço e consulta o CMED. A resposta do comprador fica na tela Divergências deste mesmo programa: justificativa obrigatória, lembrete e troca da pendência aberta para outra pessoa. O aviso de item vigiado só permanece enquanto a nota está em branco. O núcleo continua o PostgreSQL, sem gravar no VSM. **Adiado de propósito:** login e classes, gravar a devolução na planilha do Google, retry nas gravações quando o Postgres corta a conexão (`Exception while reading from stream`), faixas de quantidade da tabela Teuto e o relatório em lote de diferença de preços. O aplicativo separado dos compradores saiu do plano.
 
@@ -353,13 +353,13 @@ O botão **Buscar preço**, no detalhe da nota, cruza o EAN com as tabelas impor
 3. Gere os pacotes:
 
 ```powershell
-.\scripts\release.ps1 -Version 1.0.43
+.\scripts\release.ps1 -Version 1.0.45
 ```
 
 4. O próprio script publica a release quando chamado com `-CreateGitHubRelease`. As notas saem de um arquivo temporário, para o PowerShell não quebrar o texto. Também dá para publicar à mão com os arquivos de `artifacts\Releases\`.
 
 ```powershell
-.\scripts\release.ps1 -Version 1.0.43 -CreateGitHubRelease
+.\scripts\release.ps1 -Version 1.0.45 -CreateGitHubRelease
 ```
 
 O script publica self-contained win-x64, empacota com Velopack e leva no pacote **apenas** o `app-settings.example.json`. Nem as suas configurações de desenvolvimento nem um `app-settings.json` padrão vão junto — é justamente isso que fazia a configuração do usuário ser zerada a cada atualização.

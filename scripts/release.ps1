@@ -114,11 +114,15 @@ if ($CreateGitHubRelease) {
     $notes = @"
 ## ConferenciaNFs $Version
 
-Um clique no link do print copia o endereco, na lista de divergencias, na resposta e na pre-nota da devolucao.
+Itens da nota: estoque da loja, data desse estoque, minimo e maximo de cada produto. A coluna Outras em aberto mostra quando o mesmo produto esta em outra nota aberta da loja.
 
-A fila de devolucoes ganha De e Ate pelo dia da conferencia. A lista so muda o que aparece. Nenhuma nota sai da fila.
+Compradores: janela nova no menu, somente leitura, com os pedidos, as recusas dos fornecedores e as sugestoes de compra do VSM.
 
-A janela de divergencia abre com a lista de itens no centro e a resposta numa faixa embaixo.
+Lojas: as legendas e a coluna Loja da planilha de precos usam o mesmo numero de loja da tela do VSM. Isso muda as lojas 2 a 5.
+
+Telas: todas se ajustam ao tamanho da janela, com valores no formato brasileiro, textos acentuados e tema escuro mais legivel.
+
+Distribuidoras: as que estao sem nome ficam no fim da lista.
 
 ### Configuracao (app-settings.json)
 

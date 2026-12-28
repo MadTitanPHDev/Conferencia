@@ -1732,7 +1732,7 @@ public sealed partial class NotaFiscalRepository
                 Observacao = heranca.Value.Observacao,
                 OrigemStatus = OrigemStatusValues.Herdado,
                 StatusHerdadoDeNotaFiscalId = heranca.Value.FonteNotaFiscalId,
-                StatusAtualizadoPor = "Recálculo de heranca",
+                StatusAtualizadoPor = "Recalculo de heranca",
                 OrigemManual = OrigemStatusValues.Manual
             }, transaction);
 

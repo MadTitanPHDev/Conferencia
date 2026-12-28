@@ -8,7 +8,7 @@ e o objetivo de longo prazo do ConferenciaNFs.
 Estado de referência deste documento:
 
 - Data: 07/12/2026.
-- Versão publicada: 1.0.43.
+- Versão publicada: 1.0.45.
 - Próximo passo de negócio: cadastro com senha e classes (Conferência, Devolução, Perfumaria, Genéricos/Similares, Referência), na ordem de `ConferenciaNFs/docs/PONTO-CLASSES.md`.
 - Aplicativo: WPF em .NET 8 para Windows.
 - Banco operacional: PostgreSQL compartilhado.
@@ -714,6 +714,8 @@ Limitações:
 - 1.0.41: faixa com o item devolvido ou enviado; pedido na divergência; lembrete de 2 horas.
 - 1.0.42: justificativa obrigatória; volume do aviso entre 20% e 100%; legendas das OLs à esquerda e na tela de itens divergentes.
 - 1.0.43: aviso de item vigiado só em nota em branco; link do print do Lightshot no envio; troca de fila para outra pessoa ativa.
+- 1.0.44: clique copia o link do print; De e Até na fila de devoluções.
+- 1.0.45: estoque e outras notas em aberto nos itens; janela Compradores; número de loja igual ao da tela do VSM; telas ajustadas ao tamanho da janela.
 
 ---
 
