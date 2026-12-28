@@ -30,11 +30,11 @@ public static class LembretePendenciaComprador
 
         var emissao = DataCompraParser.TentarConverter(aviso.DataEmissao);
         if (aviso.PrazoDevolucaoDias is not int dias || emissao is null)
-            return "prazo nao configurado";
+            return "prazo não configurado";
 
         var restantes = (emissao.Value.Date.AddDays(dias) - hoje.Date).Days;
         if (restantes < 0)
-            return $"vencida ha {Math.Abs(restantes)} dia(s)";
+            return $"vencida há {Math.Abs(restantes)} dia(s)";
         if (restantes == 0)
             return "vence hoje";
         return $"vence em {restantes} dia(s)";

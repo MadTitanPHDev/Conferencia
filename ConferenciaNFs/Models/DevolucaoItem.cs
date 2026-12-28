@@ -154,17 +154,17 @@ public sealed class DevolucaoItem : INotifyPropertyChanged
         get
         {
             if (!RastrearPrazo)
-                return "Nao rastreada";
+                return "Não rastreada";
 
             if (!PrazoDevolucaoDias.HasValue)
-                return "Prazo nao configurado";
+                return "Prazo não configurado";
 
             if (DataEmissaoParseada is null)
-                return "Emissao invalida";
+                return "Emissão inválida";
 
             var dias = DiasRestantes!.Value;
             if (dias < 0)
-                return $"Vencida ha {Math.Abs(dias)} dia(s)";
+                return $"Vencida há {Math.Abs(dias)} dia(s)";
 
             if (dias == 0)
                 return "Vence hoje";

@@ -17,7 +17,7 @@ public sealed class StatusPesquisaOpcao
 public sealed class PesquisarNotaViewModel : ViewModelBase
 {
     private const string MensagemInicial =
-        "Busque por numero (com ou sem zeros), loja ou fornecedor. Cada ocorrencia aparece com o dia e o status.";
+        "Busque por número (com ou sem zeros), loja ou fornecedor. Cada ocorrência aparece com o dia e o status.";
 
     private readonly NotaFiscalRepository _repository;
     private readonly Action<NotaPesquisaResultado>? _aoAbrirConferencia;
@@ -145,7 +145,7 @@ public sealed class PesquisarNotaViewModel : ViewModelBase
         if (inicio.HasValue ^ fim.HasValue)
         {
             MessageBox.Show(
-                "Preencha as duas datas do periodo, ou deixe as duas em branco.",
+                "Preencha as duas datas do período, ou deixe as duas em branco.",
                 "Pesquisar nota",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -162,7 +162,7 @@ public sealed class PesquisarNotaViewModel : ViewModelBase
             if ((b - a).Days + 1 > 366)
             {
                 MessageBox.Show(
-                    "O periodo da busca nao pode passar de 366 dias.",
+                    "O período da busca não pode passar de 366 dias.",
                     "Pesquisar nota",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -176,7 +176,7 @@ public sealed class PesquisarNotaViewModel : ViewModelBase
         if (termo.Length == 0 && loja.Length == 0 && status.Length == 0 && !inicio.HasValue)
         {
             MessageBox.Show(
-                "Informe o numero, a loja, o fornecedor, o status ou um periodo.",
+                "Informe o número, a loja, o fornecedor, o status ou um período.",
                 "Pesquisar nota",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -207,9 +207,9 @@ public sealed class PesquisarNotaViewModel : ViewModelBase
 
             MensagemPesquisa = resultados.Count switch
             {
-                0 => "Nenhuma ocorrencia encontrada com esses filtros.",
-                1 => "1 ocorrencia encontrada.",
-                _ => $"{resultados.Count} ocorrencias encontradas."
+                0 => "Nenhuma ocorrência encontrada com esses filtros.",
+                1 => "1 ocorrência encontrada.",
+                _ => $"{resultados.Count} ocorrências encontradas."
             };
         }
         catch (Exception ex)

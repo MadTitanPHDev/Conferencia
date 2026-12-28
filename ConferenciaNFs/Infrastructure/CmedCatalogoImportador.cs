@@ -54,9 +54,9 @@ public static class CmedCatalogoImportador
         IProgress<string>? progresso = null)
     {
         if (!File.Exists(caminhoPmc))
-            throw new FileNotFoundException("Planilha PMC nao encontrada.", caminhoPmc);
+            throw new FileNotFoundException("Planilha PMC não encontrada.", caminhoPmc);
         if (!File.Exists(caminhoPmvg))
-            throw new FileNotFoundException("Planilha PMVG nao encontrada.", caminhoPmvg);
+            throw new FileNotFoundException("Planilha PMVG não encontrada.", caminhoPmvg);
 
         progresso?.Report("Lendo planilha PMC...");
         var pmc = LerPlanilha(caminhoPmc, "PMC", progresso);
@@ -70,7 +70,7 @@ public static class CmedCatalogoImportador
         if (pmvg.Produtos.Count == 0)
             throw new InvalidOperationException("Nenhuma linha de dados na planilha PMVG.");
         if (pmc.Aliquotas.Count == 0)
-            throw new InvalidOperationException("Nenhuma coluna de preco PF reconhecida.");
+            throw new InvalidOperationException("Nenhuma coluna de preço PF reconhecida.");
 
         var aliquotas = new List<string>(pmc.Aliquotas);
         foreach (var aliquota in pmvg.Aliquotas)

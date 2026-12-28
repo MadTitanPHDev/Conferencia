@@ -13,7 +13,7 @@ public sealed class GerenciarPrecosViewModel : ViewModelBase
     private readonly NotaFiscalRepository _repository;
     private PrecoTabelaImportacao? _selecionada;
     private string _novoNome = string.Empty;
-    private string _mensagem = "Importe a planilha. Se houver mais de uma, a comparacao usa a mais recente.";
+    private string _mensagem = "Importe a planilha. Se houver mais de uma, a comparação usa a mais recente.";
     private bool _isCarregando;
 
     public GerenciarPrecosViewModel(NotaFiscalRepository repository)
@@ -91,8 +91,8 @@ public sealed class GerenciarPrecosViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagem = "Nao foi possivel carregar as tabelas.";
-            MessageBox.Show($"Erro ao carregar tabelas de preco:\n{ex.Message}", "Tabelas de preco",
+            Mensagem = "Não foi possível carregar as tabelas.";
+            MessageBox.Show($"Erro ao carregar tabelas de preço:\n{ex.Message}", "Tabelas de preço",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -105,7 +105,7 @@ public sealed class GerenciarPrecosViewModel : ViewModelBase
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Selecionar planilha de precos",
+            Title = "Selecionar planilha de preços",
             Filter = "Excel (*.xlsx;*.xls)|*.xlsx;*.xls"
         };
         if (dialog.ShowDialog() != true)
@@ -123,8 +123,8 @@ public sealed class GerenciarPrecosViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagem = "Falha na importacao.";
-            MessageBox.Show(ex.Message, "Tabelas de preco", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Mensagem = "Falha na importação.";
+            MessageBox.Show(ex.Message, "Tabelas de preço", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
@@ -138,8 +138,8 @@ public sealed class GerenciarPrecosViewModel : ViewModelBase
             return;
 
         var confirmar = MessageBox.Show(
-            $"Excluir a tabela '{Selecionada.Nome}'? Todos os PCs deixam de ve-la.",
-            "Tabelas de preco",
+            $"Excluir a tabela '{Selecionada.Nome}'? Todos os PCs deixam de vê-la.",
+            "Tabelas de preço",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
         if (confirmar != MessageBoxResult.Yes)
@@ -154,8 +154,8 @@ public sealed class GerenciarPrecosViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagem = "Nao foi possivel excluir.";
-            MessageBox.Show(ex.Message, "Tabelas de preco", MessageBoxButton.OK, MessageBoxImage.Error);
+            Mensagem = "Não foi possível excluir.";
+            MessageBox.Show(ex.Message, "Tabelas de preço", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {

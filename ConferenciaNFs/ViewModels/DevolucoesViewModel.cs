@@ -99,7 +99,7 @@ public sealed class DevolucoesViewModel : ViewModelBase
 
         if (item is null)
         {
-            Mensagem = "Esta nota nao esta mais na fila de devolucoes.";
+            Mensagem = "Esta nota não está mais na fila de devoluções.";
             return;
         }
 
@@ -138,7 +138,7 @@ public sealed class DevolucoesViewModel : ViewModelBase
         ItensPreNota.Count == 0
             ? "Esta nota não tem pré-nota (marcada no fluxo antigo)."
             : string.Join(" · ", ItensPreNota.Select(i =>
-                $"{i.NomeProd} ({i.Quantidade:N3}) · {i.Motivo} · {i.Classe}"));
+                $"{i.NomeProd} ({i.Quantidade:#,##0.###}) · {i.Motivo} · {i.Classe}"));
 
     public string TextoHistoricoObservacoes =>
         HistoricoObservacoes.Count == 0
@@ -208,7 +208,7 @@ public sealed class DevolucoesViewModel : ViewModelBase
         {
             var numero = Selecionada.NumNota.Trim();
             Clipboard.SetText(numero);
-            Mensagem = $"Numero da nota {numero} copiado.";
+            Mensagem = $"Número da nota {numero} copiado.";
             return true;
         }
         catch
@@ -364,8 +364,8 @@ public sealed class DevolucoesViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            Mensagem = "Erro ao carregar devolucoes.";
-            MessageBox.Show($"Erro ao carregar devolucoes:\n{ex.Message}", "Erro",
+            Mensagem = "Erro ao carregar devoluções.";
+            MessageBox.Show($"Erro ao carregar devoluções:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -416,7 +416,7 @@ public sealed class DevolucoesViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao salvar periodo:\n{ex.Message}", "Erro",
+            MessageBox.Show($"Erro ao salvar período:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -440,7 +440,7 @@ public sealed class DevolucoesViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao limpar periodo:\n{ex.Message}", "Erro",
+            MessageBox.Show($"Erro ao limpar período:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -522,7 +522,7 @@ public sealed class DevolucoesViewModel : ViewModelBase
         if (notas.Count == 0)
         {
             MessageBox.Show(
-                "Nao ha devolucoes concluidas (devolvida ao dist., absorvido ou perdeu o prazo) para exportar.",
+                "Não há devoluções concluídas (devolvida ao dist., absorvido ou perdeu o prazo) para exportar.",
                 "Exportar",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -531,7 +531,7 @@ public sealed class DevolucoesViewModel : ViewModelBase
 
         var dialog = new SaveFileDialog
         {
-            Title = "Exportar devolucoes concluidas",
+            Title = "Exportar devoluções concluídas",
             Filter = "Planilha Excel (*.xlsx)|*.xlsx",
             FileName = $"devolucoes_concluidas_{DateTime.Now:yyyyMMdd_HHmm}.xlsx",
             DefaultExt = ".xlsx"
@@ -549,8 +549,8 @@ public sealed class DevolucoesViewModel : ViewModelBase
                 .ToDictionary(p => p.Key, p => p.Value);
             var caminho = dialog.FileName;
             await Task.Run(() => DevolucoesExportador.Exportar(caminho, notas, itens));
-            Mensagem = $"Exportacao de {notas.Count} concluida(s): {Path.GetFileName(caminho)}";
-            MessageBox.Show($"Arquivo exportado:\n{caminho}", "Exportacao concluida",
+            Mensagem = $"Exportação de {notas.Count} concluída(s): {Path.GetFileName(caminho)}";
+            MessageBox.Show($"Arquivo exportado:\n{caminho}", "Exportação concluída",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
@@ -576,7 +576,7 @@ public sealed class DevolucoesViewModel : ViewModelBase
             var nota = await _repository.ObterNotaPorIdAsync(Selecionada.NotaFiscalId);
             if (nota is null)
             {
-                MessageBox.Show("Nota nao encontrada no cadastro.", "Devolucoes",
+                MessageBox.Show("Nota não encontrada no cadastro.", "Devoluções",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
@@ -588,8 +588,8 @@ public sealed class DevolucoesViewModel : ViewModelBase
             if (!temItens)
             {
                 MessageBox.Show(
-                    "Esta nota nao tem itens gravados. A conclusao fica no botao Devolvida ao dist.",
-                    "Devolucoes",
+                    "Esta nota não tem itens gravados. A conclusão fica no botão Devolvida ao dist.",
+                    "Devoluções",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 return;
@@ -608,13 +608,13 @@ public sealed class DevolucoesViewModel : ViewModelBase
 
             if (janela.ShowDialog() == true && janela.Confirmou)
             {
-                Mensagem = $"Nota {Selecionada.NumNota}: itens gravados. A devolucao continua pendente.";
+                Mensagem = $"Nota {Selecionada.NumNota}: itens gravados. A devolução continua pendente.";
                 await CarregarAsync();
             }
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao abrir os itens:\n{ex.Message}", "Devolucoes",
+            MessageBox.Show($"Erro ao abrir os itens:\n{ex.Message}", "Devoluções",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -646,7 +646,7 @@ public sealed class DevolucoesViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao atualizar devolucao:\n{ex.Message}", "Erro",
+            MessageBox.Show($"Erro ao atualizar devolução:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -688,7 +688,7 @@ public sealed class DevolucoesViewModel : ViewModelBase
 
         if (string.IsNullOrWhiteSpace(ObservacaoTexto))
         {
-            MessageBox.Show("Digite um recado para gravar no historico.", "Devolucoes",
+            MessageBox.Show("Digite um recado para gravar no histórico.", "Devoluções",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -704,7 +704,7 @@ public sealed class DevolucoesViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao salvar observacao:\n{ex.Message}", "Erro",
+            MessageBox.Show($"Erro ao salvar observação:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -733,14 +733,14 @@ public sealed class DevolucoesViewModel : ViewModelBase
 
         if (!AndamentoDevolucaoValues.EhValido(AndamentoSelecionado))
         {
-            MessageBox.Show("Selecione um andamento.", "Devolucoes",
+            MessageBox.Show("Selecione um andamento.", "Devoluções",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         if (Selecionada.Andamento == AndamentoSelecionado)
         {
-            Mensagem = $"Andamento da nota {Selecionada.NumNota} ja era {Selecionada.AndamentoRotulo}.";
+            Mensagem = $"Andamento da nota {Selecionada.NumNota} já era {Selecionada.AndamentoRotulo}.";
             return;
         }
 

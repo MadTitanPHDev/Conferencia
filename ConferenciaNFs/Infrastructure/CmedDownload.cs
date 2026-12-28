@@ -97,7 +97,7 @@ public static partial class CmedDownload
         {
             File.Delete(temporario);
             throw new InvalidOperationException(
-                "A ANVISA nao devolveu a planilha. A pagina pode ter mudado ou o download foi bloqueado.");
+                "A ANVISA não devolveu a planilha. A página pode ter mudado ou o download foi bloqueado.");
         }
 
         File.Move(temporario, destino, overwrite: true);

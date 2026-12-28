@@ -227,7 +227,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
         {
             var numero = NotaSelecionada.NumNota.Trim();
             Clipboard.SetText(numero);
-            MensagemStatus = $"Numero da nota {numero} copiado.";
+            MensagemStatus = $"Número da nota {numero} copiado.";
             return true;
         }
         catch
@@ -248,7 +248,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
         if (_vsmReader is null && NotaSelecionada.CodCompra is not int)
         {
             MessageBox.Show(
-                "A conexao com o VSM nao esta configurada e esta nota nao tem foto de itens.",
+                "A conexão com o VSM não está configurada e esta nota não tem foto de itens.",
                 "Itens da nota",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -258,7 +258,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
         if (_vsmReader is not null && (NotaSelecionada.CodCompra is not int codCompra || codCompra <= 0))
         {
             MessageBox.Show(
-                "Esta nota nao tem codigo do VSM.\nSincronize o dia para carregar os itens.",
+                "Esta nota não tem código do VSM.\nSincronize o dia para carregar os itens.",
                 "Itens da nota",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -516,7 +516,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
                     NotaSelecionada,
                     PendenciaConferenciaLeitura.TextoItensDetalhe(janelaPreNota.ItensGravados));
                 MensagemStatus = MensagemStatusComCopias(
-                    $"Nota {NotaSelecionada.NumNota}: {StatusConferenciaValues.ObterDescricao(novoStatus)} (pre-nota gravada).",
+                    $"Nota {NotaSelecionada.NumNota}: {StatusConferenciaValues.ObterDescricao(novoStatus)} (pré-nota gravada).",
                     copiasVermelho);
                 AplicarFiltroNotas();
                 EmpilharDesfazer(foto);
@@ -575,8 +575,8 @@ public sealed class ConferenciaViewModel : ViewModelBase
             if (AppSettingsStore.Instance.Data.PessoaIdNestePc <= 0)
             {
                 MessageBox.Show(
-                    "Escolha quem usa este PC no menu (☰) antes de enviar a divergencia.",
-                    "Divergencia",
+                    "Escolha quem usa este PC no menu (☰) antes de enviar a divergência.",
+                    "Divergência",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 return false;
@@ -663,7 +663,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
     {
         if (NotaSelecionada is null)
         {
-            MessageBox.Show("Selecione uma nota para adicionar observacao.", "Aviso",
+            MessageBox.Show("Selecione uma nota para adicionar observação.", "Aviso",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -682,14 +682,14 @@ public sealed class ConferenciaViewModel : ViewModelBase
             ObservacaoTexto = texto;
             var copias = await ReplicarObservacaoNasCopiasAsync(NotaSelecionada, texto);
             var baseMsg = string.IsNullOrEmpty(texto)
-                ? $"Observacao removida da nota {NotaSelecionada.NumNota}."
-                : $"Nota {NotaSelecionada.NumNota}: observacao \"{texto}\" salva.";
+                ? $"Observação removida da nota {NotaSelecionada.NumNota}."
+                : $"Nota {NotaSelecionada.NumNota}: observação \"{texto}\" salva.";
             MensagemStatus = MensagemStatusComCopias(baseMsg, copias);
             EmpilharDesfazer(foto);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao salvar observacao:\n{ex.Message}", "Erro",
+            MessageBox.Show($"Erro ao salvar observação:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -702,7 +702,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
     {
         if (NotaSelecionada is null)
         {
-            MessageBox.Show("Selecione uma nota para adicionar observacao.", "Aviso",
+            MessageBox.Show("Selecione uma nota para adicionar observação.", "Aviso",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -743,13 +743,13 @@ public sealed class ConferenciaViewModel : ViewModelBase
             }
 
             MensagemStatus =
-                $"Nota {NotaSelecionada.NumNota}: observacao \"{texto}\" e status Verde.";
+                $"Nota {NotaSelecionada.NumNota}: observação \"{texto}\" e status Verde.";
             AplicarFiltroNotas();
             EmpilharDesfazer(foto);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao aplicar observacao:\n{ex.Message}", "Erro",
+            MessageBox.Show($"Erro ao aplicar observação:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -762,7 +762,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
     {
         if (Notas.Count == 0)
         {
-            MessageBox.Show("Nao ha notas para exportar.", "Aviso",
+            MessageBox.Show("Não há notas para exportar.", "Aviso",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -770,7 +770,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
         var nomeArquivo = $"{SanitizarNomeArquivo(ApelidoLoja)}_{SanitizarNomeArquivo(DataCompra)}_conferencia.xlsx";
         var dialog = new SaveFileDialog
         {
-            Title = "Exportar conferencia",
+            Title = "Exportar conferência",
             Filter = "Planilha Excel (*.xlsx)|*.xlsx",
             FileName = nomeArquivo,
             DefaultExt = ".xlsx"
@@ -782,7 +782,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
         try
         {
             IsCarregando = true;
-            MensagemStatus = "Exportando conferencia...";
+            MensagemStatus = "Exportando conferência...";
 
             var caminho = dialog.FileName;
             var notas = Notas.ToList();
@@ -790,14 +790,14 @@ public sealed class ConferenciaViewModel : ViewModelBase
 
             await Task.Run(() => ConferenciaExportador.Exportar(caminho, loja, notas));
 
-            MensagemStatus = $"Conferencia exportada: {Path.GetFileName(caminho)}";
-            MessageBox.Show($"Arquivo exportado com sucesso:\n{caminho}", "Exportacao concluida",
+            MensagemStatus = $"Conferência exportada: {Path.GetFileName(caminho)}";
+            MessageBox.Show($"Arquivo exportado com sucesso:\n{caminho}", "Exportação concluída",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MensagemStatus = "Erro na exportacao.";
-            MessageBox.Show($"Erro ao exportar conferencia:\n{ex.Message}", "Erro",
+            MensagemStatus = "Erro na exportação.";
+            MessageBox.Show($"Erro ao exportar conferência:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -923,7 +923,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
             .ToList();
 
         if (limpos.Count == 0)
-            throw new ArgumentException("Informe ao menos um dia de conferencia.", nameof(dias));
+            throw new ArgumentException("Informe ao menos um dia de conferência.", nameof(dias));
 
         return limpos;
     }
@@ -1044,7 +1044,7 @@ public sealed class ConferenciaViewModel : ViewModelBase
             OnPropertyChanged(nameof(TextoPendenciaSelecionada));
             AplicarFiltroNotas();
             var descricao = restaurada is null
-                ? "a ultima marcacao"
+                ? "a última marcação"
                 : $"a nota {restaurada.NumNota} para {StatusConferenciaValues.ObterDescricao(restaurada.StatusConferencia)}";
             MensagemStatus = $"Desfeito: {descricao}.";
         }

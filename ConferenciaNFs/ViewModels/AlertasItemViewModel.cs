@@ -13,7 +13,7 @@ public sealed class AlertasItemViewModel : ViewModelBase
     private string _ean = string.Empty;
     private string _nome = string.Empty;
     private string _motivo = MotivoAlertaItem.Destacavel;
-    private string _mensagem = "Informe o codigo de barras. A CMED preenche o nome quando o produto estiver na base.";
+    private string _mensagem = "Informe o código de barras. A CMED preenche o nome quando o produto estiver na base.";
     private AlertaItemVigiado? _selecionado;
 
     public AlertasItemViewModel(NotaFiscalRepository repository)
@@ -88,7 +88,7 @@ public sealed class AlertasItemViewModel : ViewModelBase
         var ean = CmedTexto.NormalizarEan(Ean);
         if (ean is null)
         {
-            Mensagem = "Informe um codigo de barras com pelo menos 8 digitos.";
+            Mensagem = "Informe um código de barras com pelo menos 8 dígitos.";
             return;
         }
 
@@ -97,7 +97,7 @@ public sealed class AlertasItemViewModel : ViewModelBase
         var produto = achados.FirstOrDefault();
         if (produto is null)
         {
-            Mensagem = "CMED nao tem esse EAN. O nome pode ser digitado na mao.";
+            Mensagem = "CMED não tem esse EAN. O nome pode ser digitado na mão.";
             return;
         }
 
@@ -110,7 +110,7 @@ public sealed class AlertasItemViewModel : ViewModelBase
         var ean = CmedTexto.NormalizarEan(Ean);
         if (ean is null)
         {
-            MessageBox.Show("Informe um codigo de barras valido.", "Alerta de itens",
+            MessageBox.Show("Informe um código de barras válido.", "Alerta de itens",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -125,7 +125,7 @@ public sealed class AlertasItemViewModel : ViewModelBase
         await _repository.SalvarAlertaItemAsync(ean, Nome.Trim(), Motivo.Trim());
         Ean = string.Empty;
         Nome = string.Empty;
-        Mensagem = "Codigo vigiado. A proxima importacao do VSM avisa a nota em que ele chegar.";
+        Mensagem = "Código vigiado. A próxima importação do VSM avisa a nota em que ele chegar.";
         await CarregarAsync();
     }
 

@@ -65,7 +65,7 @@ public static class ComparacaoPedidoNota
     public static string Situacao(decimal qtdNota, decimal qtdAtendida, decimal qtdPedida)
     {
         if (qtdAtendida <= 0 && qtdPedida <= 0)
-            return "Nao solicitado";
+            return "Não solicitado";
 
         if (qtdNota > 0 && qtdAtendida >= qtdNota)
             return "Atendido";

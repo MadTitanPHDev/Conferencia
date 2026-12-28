@@ -23,7 +23,7 @@ public sealed partial class NotaFiscalRepository
     {
         if (string.IsNullOrWhiteSpace(connectionString))
             throw new InvalidOperationException(
-                "ConnectionString do PostgreSQL nao configurada. Edite app-settings.json na pasta do aplicativo.");
+                "ConnectionString do PostgreSQL não configurada. Edite app-settings.json na pasta do aplicativo.");
 
         // Antes de qualquer conexao: InicializarBanco cria e ajusta tabelas.
         if (ModoTeste.Ativo)
@@ -120,7 +120,7 @@ public sealed partial class NotaFiscalRepository
             }
         }
 
-        throw ultima ?? new InvalidOperationException("Nao foi possivel abrir a conexao com o PostgreSQL.");
+        throw ultima ?? new InvalidOperationException("Não foi possível abrir a conexão com o PostgreSQL.");
     }
 
     private void InicializarBanco()
@@ -1150,7 +1150,7 @@ public sealed partial class NotaFiscalRepository
 
         if (string.IsNullOrWhiteSpace(apelido))
             throw new InvalidOperationException(
-                $"CODLOJA {codLoja} nao encontrado no mapa de lojas (LojaVsmMap).");
+                $"CODLOJA {codLoja} não encontrado no mapa de lojas (LojaVsmMap).");
 
         return apelido;
     }
@@ -1161,11 +1161,11 @@ public sealed partial class NotaFiscalRepository
         CancellationToken cancellationToken = default)
     {
         if (!File.Exists(caminhoArquivo))
-            throw new FileNotFoundException("Arquivo CSV nao encontrado.", caminhoArquivo);
+            throw new FileNotFoundException("Arquivo CSV não encontrado.", caminhoArquivo);
 
         var dia = diaConferencia.Trim();
         if (string.IsNullOrWhiteSpace(dia))
-            throw new ArgumentException("Informe o dia da conferencia para importar o CSV.", nameof(diaConferencia));
+            throw new ArgumentException("Informe o dia da conferência para importar o CSV.", nameof(diaConferencia));
 
         var registros = await LerRegistrosCsvAsync(caminhoArquivo, dia, cancellationToken);
         if (registros.Count == 0)
@@ -1267,7 +1267,7 @@ public sealed partial class NotaFiscalRepository
     {
         var dia = diaConferencia.Trim();
         if (string.IsNullOrWhiteSpace(dia))
-            throw new ArgumentException("Informe o dia da conferencia.", nameof(diaConferencia));
+            throw new ArgumentException("Informe o dia da conferência.", nameof(diaConferencia));
 
         var resultado = new VsmSyncResult { Lidas = compras.Count };
         if (compras.Count == 0)
@@ -1546,7 +1546,7 @@ public sealed partial class NotaFiscalRepository
     private static string[] NormalizarDiasConferencia(IReadOnlyList<string> dias)
     {
         if (dias is null || dias.Count == 0)
-            throw new ArgumentException("Informe ao menos um dia de conferencia.", nameof(dias));
+            throw new ArgumentException("Informe ao menos um dia de conferência.", nameof(dias));
 
         var limpos = dias
             .Select(d => d?.Trim() ?? string.Empty)
@@ -1555,7 +1555,7 @@ public sealed partial class NotaFiscalRepository
             .ToArray();
 
         if (limpos.Length == 0)
-            throw new ArgumentException("Informe ao menos um dia de conferencia.", nameof(dias));
+            throw new ArgumentException("Informe ao menos um dia de conferência.", nameof(dias));
 
         return limpos;
     }
@@ -1670,13 +1670,13 @@ public sealed partial class NotaFiscalRepository
     {
         var dia = diaConferencia.Trim();
         if (string.IsNullOrWhiteSpace(dia))
-            throw new ArgumentException("Informe o dia da conferencia.", nameof(diaConferencia));
+            throw new ArgumentException("Informe o dia da conferência.", nameof(diaConferencia));
 
         await using var connection = CriarConexao();
         await connection.OpenAsync(cancellationToken);
 
         if (!ObterHerancaStatusImportacao(connection, transaction: null))
-            throw new InvalidOperationException("Ative a heranca de status antes de recalcular.");
+            throw new InvalidOperationException("Ative a herança de status antes de recalcular.");
 
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
@@ -1732,7 +1732,7 @@ public sealed partial class NotaFiscalRepository
                 Observacao = heranca.Value.Observacao,
                 OrigemStatus = OrigemStatusValues.Herdado,
                 StatusHerdadoDeNotaFiscalId = heranca.Value.FonteNotaFiscalId,
-                StatusAtualizadoPor = "Recalculo de heranca",
+                StatusAtualizadoPor = "Recálculo de heranca",
                 OrigemManual = OrigemStatusValues.Manual
             }, transaction);
 
@@ -2279,10 +2279,10 @@ public sealed partial class NotaFiscalRepository
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(cnpjForn))
-            throw new ArgumentException("CNPJ da distribuidora e obrigatorio.", nameof(cnpjForn));
+            throw new ArgumentException("CNPJ da distribuidora é obrigatório.", nameof(cnpjForn));
 
         if (prazoDevolucaoDias is < 0)
-            throw new ArgumentOutOfRangeException(nameof(prazoDevolucaoDias), "Prazo nao pode ser negativo.");
+            throw new ArgumentOutOfRangeException(nameof(prazoDevolucaoDias), "Prazo não pode ser negativo.");
 
         await using var connection = CriarConexao();
         await connection.OpenAsync(cancellationToken);
@@ -2300,7 +2300,7 @@ public sealed partial class NotaFiscalRepository
         });
 
         if (linhas == 0)
-            throw new InvalidOperationException($"Distribuidora com CNPJ {cnpjForn} nao encontrada.");
+            throw new InvalidOperationException($"Distribuidora com CNPJ {cnpjForn} não encontrada.");
     }
 
     public async Task<IReadOnlyList<string>> ObterDatasDisponiveisAsync(
@@ -2771,11 +2771,11 @@ public sealed partial class NotaFiscalRepository
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(diaConferencia))
-            throw new ArgumentException("Dia de conferencia invalido.", nameof(diaConferencia));
+            throw new ArgumentException("Dia de conferência inválido.", nameof(diaConferencia));
 
         var data = DataCompraParser.TentarConverter(diaConferencia);
         if (!data.HasValue || data.Value.Date != DateTime.Today)
-            throw new InvalidOperationException("So e permitido limpar notas do dia atual.");
+            throw new InvalidOperationException("Só é permitido limpar notas do dia atual.");
 
         await using var connection = CriarConexao();
         await connection.OpenAsync(cancellationToken);
@@ -2845,7 +2845,7 @@ public sealed partial class NotaFiscalRepository
             """, new { Id = id }, transaction);
 
         if (statusAtual is null)
-            throw new InvalidOperationException($"Nota com Id {id} nao encontrada.");
+            throw new InvalidOperationException($"Nota com Id {id} não encontrada.");
 
         await connection.ExecuteAsync("""
             UPDATE NotasFiscais
@@ -3235,7 +3235,7 @@ public sealed partial class NotaFiscalRepository
             or StatusDevolucaoValues.Absorvido
             or StatusDevolucaoValues.PerdeuPrazo))
         {
-            throw new ArgumentException("Status de devolucao invalido.", nameof(statusDevolucao));
+            throw new ArgumentException("Status de devolução inválido.", nameof(statusDevolucao));
         }
 
         await using var connection = CriarConexao();
@@ -3263,7 +3263,7 @@ public sealed partial class NotaFiscalRepository
         });
 
         if (linhas == 0)
-            throw new InvalidOperationException($"Devolucao com Id {devolucaoId} nao encontrada.");
+            throw new InvalidOperationException($"Devolução com Id {devolucaoId} não encontrada.");
     }
 
     public async Task ExcluirDevolucaoAsync(
@@ -3281,7 +3281,7 @@ public sealed partial class NotaFiscalRepository
             cancellationToken: cancellationToken));
 
         if (linhas == 0)
-            throw new InvalidOperationException($"Devolucao com Id {devolucaoId} nao encontrada.");
+            throw new InvalidOperationException($"Devolução com Id {devolucaoId} não encontrada.");
     }
 
     public async Task AtualizarAndamentoAsync(
@@ -3290,7 +3290,7 @@ public sealed partial class NotaFiscalRepository
         CancellationToken cancellationToken = default)
     {
         if (!AndamentoDevolucaoValues.EhValido(andamento))
-            throw new ArgumentException("Andamento de devolucao invalido.", nameof(andamento));
+            throw new ArgumentException("Andamento de devolução inválido.", nameof(andamento));
 
         await using var connection = CriarConexao();
         await connection.OpenAsync(cancellationToken);
@@ -3302,7 +3302,7 @@ public sealed partial class NotaFiscalRepository
             """, new { Id = devolucaoId, Andamento = andamento });
 
         if (linhas == 0)
-            throw new InvalidOperationException($"Devolucao com Id {devolucaoId} nao encontrada.");
+            throw new InvalidOperationException($"Devolução com Id {devolucaoId} não encontrada.");
     }
 
     public async Task AtualizarObservacaoAsync(
@@ -3329,7 +3329,7 @@ public sealed partial class NotaFiscalRepository
         });
 
         if (linhasAfetadas == 0)
-            throw new InvalidOperationException($"Nota com Id {id} nao encontrada.");
+            throw new InvalidOperationException($"Nota com Id {id} não encontrada.");
     }
 
     public async Task<IReadOnlyList<LojaOrdem>> ObterLojasCadastradasAsync(
@@ -3378,7 +3378,7 @@ public sealed partial class NotaFiscalRepository
             """, loja);
 
         if (numeroEmUso.HasValue)
-            throw new InvalidOperationException($"O numero {loja.NumeroOrdem} ja esta em uso por outra loja.");
+            throw new InvalidOperationException($"O número {loja.NumeroOrdem} já está em uso por outra loja.");
 
         await connection.ExecuteAsync("""
             INSERT INTO LojaOrdem (ApelidoLoja, NumeroOrdem, NomeExibicao)
@@ -3421,7 +3421,7 @@ public sealed partial class NotaFiscalRepository
             cancellationToken.ThrowIfCancellationRequested();
 
             if (await reader.ReadLineAsync(cancellationToken) is null)
-                throw new InvalidDataException("O arquivo CSV nao possui cabecalho apos as linhas de metadados.");
+                throw new InvalidDataException("O arquivo CSV não possui cabeçalho após as linhas de metadados.");
         }
 
         var csvConfig = new CsvConfiguration(CultureInfo.InvariantCulture)
@@ -3509,7 +3509,7 @@ public sealed partial class NotaFiscalRepository
     {
         var nomeLimpo = (nome ?? string.Empty).Trim().ToUpperInvariant();
         if (string.IsNullOrWhiteSpace(nomeLimpo))
-            throw new InvalidOperationException("Informe um nome para a importacao.");
+            throw new InvalidOperationException("Informe um nome para a importação.");
         if (itens.Count == 0)
             throw new InvalidOperationException("Nenhum item valido encontrado na planilha.");
 
@@ -3524,7 +3524,7 @@ public sealed partial class NotaFiscalRepository
             cancellationToken: cancellationToken));
         if (jaExiste > 0)
             throw new InvalidOperationException(
-                $"Ja existe uma tabela chamada '{nomeLimpo}'. Exclua a anterior antes de importar.");
+                $"Já existe uma tabela chamada '{nomeLimpo}'. Exclua a anterior antes de importar.");
 
         var criadaEm = DateTime.Now.ToString("dd/MM/yyyy HH:mm", CultureInfo.GetCultureInfo("pt-BR"));
         var id = await connection.ExecuteScalarAsync<long>(new CommandDefinition(

@@ -60,6 +60,6 @@ public sealed class NotaPesquisaResultado
 
     public string TextoOcorrencias =>
         OcorrenciasTotais <= 1
-            ? "Uma ocorrencia no historico"
-            : $"{OcorrenciasTotais} ocorrencias no historico";
+            ? "Uma ocorrência no histórico"
+            : $"{OcorrenciasTotais} ocorrências no histórico";
 }

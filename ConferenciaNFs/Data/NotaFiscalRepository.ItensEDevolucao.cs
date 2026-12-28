@@ -223,7 +223,7 @@ public sealed partial class NotaFiscalRepository
         if (existente is not null)
         {
             if (existente.Ativo)
-                throw new InvalidOperationException("Este motivo ja esta cadastrado.");
+                throw new InvalidOperationException("Este motivo já está cadastrado.");
 
             await connection.ExecuteAsync(new CommandDefinition(
                 "UPDATE MotivosDevolucao SET Ativo = TRUE WHERE Id = @Id",
@@ -269,7 +269,7 @@ public sealed partial class NotaFiscalRepository
             """, new { Id = notaFiscalId }, tx);
 
         if (statusAtual is null)
-            throw new InvalidOperationException($"Nota com Id {notaFiscalId} nao encontrada.");
+            throw new InvalidOperationException($"Nota com Id {notaFiscalId} não encontrada.");
 
         var devolucaoId = await RegistrarDevolucaoPendenteAsync(connection, tx, notaFiscalId, cancellationToken);
 
@@ -568,7 +568,7 @@ public sealed partial class NotaFiscalRepository
             tx);
 
         if (!string.Equals(status, StatusDevolucaoValues.Pendente, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Esta devolucao ja foi concluida ou nao esta pendente.");
+            throw new InvalidOperationException("Esta devolução já foi concluída ou não está pendente.");
 
         await tx.CommitAsync(cancellationToken);
     }

@@ -65,10 +65,10 @@ public sealed class Distribuidora : INotifyPropertyChanged
         get
         {
             if (!RastrearPrazo)
-                return "Nao rastreada";
+                return "Não rastreada";
 
             if (!PrazoDevolucaoDias.HasValue)
-                return "Prazo nao configurado";
+                return "Prazo não configurado";
 
             return $"{PrazoDevolucaoDias.Value} dias";
         }

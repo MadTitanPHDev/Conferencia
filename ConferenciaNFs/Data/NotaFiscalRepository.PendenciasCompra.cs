@@ -79,7 +79,7 @@ public sealed partial class NotaFiscalRepository
         CancellationToken cancellationToken = default)
     {
         if (pessoaId <= 0)
-            throw new InvalidOperationException("Escolha a pessoa que vai receber a divergencia.");
+            throw new InvalidOperationException("Escolha a pessoa que vai receber a divergência.");
 
         if (itens.Count == 0)
             throw new InvalidOperationException("Selecione ao menos um produto.");
@@ -162,7 +162,7 @@ public sealed partial class NotaFiscalRepository
         {
             if (enviadoPorPessoaId <= 0)
                 throw new InvalidOperationException(
-                    "Escolha quem usa este PC no menu antes de enviar a divergencia.");
+                    "Escolha quem usa este PC no menu antes de enviar a divergência.");
 
             var enviadoPorNome = await connection.QuerySingleOrDefaultAsync<string>(new CommandDefinition(
                 """
@@ -177,7 +177,7 @@ public sealed partial class NotaFiscalRepository
 
             if (string.IsNullOrWhiteSpace(enviadoPorNome))
                 throw new InvalidOperationException(
-                    "A pessoa deste PC nao esta ativa. Escolha outra no menu.");
+                    "A pessoa deste PC não está ativa. Escolha outra no menu.");
 
             if (linkParaGravar is null)
                 throw new InvalidOperationException(LinkPrintPendencia.Validar(null)!);
@@ -248,7 +248,7 @@ public sealed partial class NotaFiscalRepository
         CancellationToken cancellationToken = default)
     {
         if (pendenciaId <= 0)
-            throw new InvalidOperationException("Divergencia nao encontrada.");
+            throw new InvalidOperationException("Divergência não encontrada.");
 
         await using var connection = CriarConexao();
         await connection.OpenAsync(cancellationToken);
@@ -266,7 +266,7 @@ public sealed partial class NotaFiscalRepository
             cancellationToken: cancellationToken));
 
         if (atual is null)
-            throw new InvalidOperationException("Divergencia nao encontrada.");
+            throw new InvalidOperationException("Divergência não encontrada.");
 
         var erro = TrocaFilaPendencia.Validar(atual.StatusPendencia, atual.PessoaId, novaPessoaId);
         if (erro is not null)
@@ -302,7 +302,7 @@ public sealed partial class NotaFiscalRepository
             cancellationToken: cancellationToken));
 
         if (destinoOcupado is not null)
-            throw new InvalidOperationException("Essa pessoa ja tem esta nota em aberto.");
+            throw new InvalidOperationException("Essa pessoa já tem esta nota em aberto.");
 
         await connection.ExecuteAsync(new CommandDefinition(
             """
@@ -363,10 +363,10 @@ public sealed partial class NotaFiscalRepository
                 cancellationToken: cancellationToken));
 
         if (pendencia is null)
-            throw new InvalidOperationException("Divergencia nao encontrada.");
+            throw new InvalidOperationException("Divergência não encontrada.");
 
         if (!PendenciaConferenciaLeitura.ApareceNaLista(pendencia.StatusPendencia))
-            throw new InvalidOperationException("Esta divergencia ja foi respondida.");
+            throw new InvalidOperationException("Esta divergência já foi respondida.");
 
         var nota = await connection.QuerySingleOrDefaultAsync<NotaRespostaRow>(
             new CommandDefinition(
@@ -380,7 +380,7 @@ public sealed partial class NotaFiscalRepository
                 cancellationToken: cancellationToken));
 
         if (nota is null)
-            throw new InvalidOperationException($"Nota com Id {pendencia.NotaFiscalId} nao encontrada.");
+            throw new InvalidOperationException($"Nota com Id {pendencia.NotaFiscalId} não encontrada.");
 
         var observacao = PendenciaConferenciaLeitura.JuntarObservacao(nota.Observacao, pendencia.Observacao);
         observacao = PendenciaConferenciaLeitura.JuntarObservacao(observacao, textoJustificativa);
@@ -406,7 +406,7 @@ public sealed partial class NotaFiscalRepository
             cancellationToken: cancellationToken));
 
         if (atualizadas == 0)
-            throw new InvalidOperationException("Esta divergencia ja foi respondida.");
+            throw new InvalidOperationException("Esta divergência já foi respondida.");
 
         var abertas = await connection.ExecuteScalarAsync<int>(new CommandDefinition(
             """
@@ -513,7 +513,7 @@ public sealed partial class NotaFiscalRepository
     {
         var devolucaoId = await RegistrarDevolucaoPendenteAsync(connection, tx, notaFiscalId, cancellationToken);
         if (devolucaoId <= 0)
-            throw new InvalidOperationException("Nao foi possivel incluir a nota na fila de devolucoes.");
+            throw new InvalidOperationException("Não foi possível incluir a nota na fila de devoluções.");
 
         var dona = await connection.QuerySingleAsync<DevolucaoDonaRow>(
             new CommandDefinition(
@@ -527,7 +527,7 @@ public sealed partial class NotaFiscalRepository
                 cancellationToken: cancellationToken));
 
         if (!string.Equals(dona.StatusDevolucao, StatusDevolucaoValues.Pendente, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Esta nota ja tem devolucao concluida. Nada foi alterado.");
+            throw new InvalidOperationException("Esta nota já tem devolução concluída. Nada foi alterado.");
 
         var sequencias = (await connection.QueryAsync<int>(new CommandDefinition(
             """
@@ -979,7 +979,7 @@ public sealed partial class NotaFiscalRepository
             cancellationToken: cancellationToken));
 
         if (statusAtual is null)
-            throw new InvalidOperationException($"Nota com Id {notaFiscalId} nao encontrada.");
+            throw new InvalidOperationException($"Nota com Id {notaFiscalId} não encontrada.");
 
         await connection.ExecuteAsync(new CommandDefinition(
             """

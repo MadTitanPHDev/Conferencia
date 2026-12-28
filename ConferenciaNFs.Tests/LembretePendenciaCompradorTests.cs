@@ -70,7 +70,7 @@ public class LembretePendenciaCompradorTests
             },
             new DateTime(2026, 12, 1));
 
-        Assert.Equal("vencida ha 20 dia(s)", vencida);
+        Assert.Equal("vencida há 20 dia(s)", vencida);
         Assert.Equal("vence hoje", hoje);
     }
 }

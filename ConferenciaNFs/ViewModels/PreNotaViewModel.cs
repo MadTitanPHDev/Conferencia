@@ -135,7 +135,7 @@ public sealed class PreNotaViewModel : ViewModelBase
             var marcados = Linhas.Where(l => l.Selecionado).ToList();
             var quantidade = marcados.Sum(l => l.QuantidadeDevolver);
             var valor = marcados.Sum(l => l.QuantidadeDevolver * l.CustoNota);
-            return $"{marcados.Count} marcado(s) · {quantidade:N3} un. · R$ {valor:N2}";
+            return $"{marcados.Count} marcado(s) · {quantidade:#,##0.###} un. · R$ {valor:N2}";
         }
     }
 
@@ -189,13 +189,13 @@ public sealed class PreNotaViewModel : ViewModelBase
     public bool TemLinkPrint => LinkPrintPendencia.Validar(LinkPrint) is null;
 
     public string TextoLinkPrint =>
-        TemLinkPrint ? LinkPrint : "Esta pendencia foi enviada sem link de print.";
+        TemLinkPrint ? LinkPrint : "Esta pendência foi enviada sem link de print.";
 
     public void CopiarLink()
     {
         if (!TemLinkPrint)
         {
-            Mensagem = "Esta pendencia nao tem link de print.";
+            Mensagem = "Esta pendência não tem link de print.";
             return;
         }
 
@@ -206,7 +206,7 @@ public sealed class PreNotaViewModel : ViewModelBase
         }
         catch
         {
-            Mensagem = "Nao foi possivel copiar o link do print.";
+            Mensagem = "Não foi possível copiar o link do print.";
         }
     }
 
@@ -269,26 +269,26 @@ public sealed class PreNotaViewModel : ViewModelBase
 
             if (Linhas.Count == 0)
             {
-                Mensagem = "Nao ha itens desta nota. Abra os itens com o VSM no ar ou sincronize o dia.";
+                Mensagem = "Não há itens desta nota. Abra os itens com o VSM no ar ou sincronize o dia.";
                 return;
             }
 
             if (!PodeEditar)
             {
-                Mensagem = "Itens ja confirmados nesta devolucao (somente leitura).";
+                Mensagem = "Itens já confirmados nesta devolução (somente leitura).";
                 return;
             }
 
             Mensagem = _modo == PreNotaModo.ConfirmacaoFila
-                ? "Confira os produtos, quantidades, motivo e classe. Salvar mantem a devolucao pendente."
+                ? "Confira os produtos, quantidades, motivo e classe. Salvar mantém a devolução pendente."
                 : Motivos.Count == 0
-                    ? "Cadastre um motivo em Motivos de devolucao antes de confirmar."
+                    ? "Cadastre um motivo em Motivos de devolução antes de confirmar."
                     : "Pesquise por nome ou código de barras, marque os produtos (ou use Selecionar todos) e a quantidade. Depois aplique motivo e classe aos marcados.";
         }
         catch (Exception ex)
         {
-            Mensagem = "Nao foi possivel carregar os itens.";
-            MessageBox.Show($"Erro ao preparar a pre-nota:\n{ex.Message}", "Devolucao",
+            Mensagem = "Não foi possível carregar os itens.";
+            MessageBox.Show($"Erro ao preparar a pré-nota:\n{ex.Message}", "Devolução",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
@@ -443,7 +443,7 @@ public sealed class PreNotaViewModel : ViewModelBase
             if (_modo == PreNotaModo.ConfirmacaoFila)
             {
                 if (_devolucao is null)
-                    throw new InvalidOperationException("Devolucao nao informada.");
+                    throw new InvalidOperationException("Devolução não informada.");
 
                 await _repository.ConfirmarDevolucaoComItensAsync(
                     _devolucao.Id,
@@ -460,7 +460,7 @@ public sealed class PreNotaViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao gravar a pre-nota:\n{ex.Message}", "Devolucao",
+            MessageBox.Show($"Erro ao gravar a pré-nota:\n{ex.Message}", "Devolução",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -478,8 +478,8 @@ public sealed class PreNotaViewModel : ViewModelBase
             if (tabelas.Count == 0)
             {
                 MessageBox.Show(
-                    "Nenhuma tabela importada. Use Tabelas de preco no menu.",
-                    "Buscar preco",
+                    "Nenhuma tabela importada. Use Tabelas de preço no menu.",
+                    "Buscar preço",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 return;
@@ -540,11 +540,11 @@ public sealed class PreNotaViewModel : ViewModelBase
             }
 
             var rotulo = tabelas.Count == 1 ? "1 tabela" : $"{tabelas.Count} tabelas";
-            Mensagem = $"Preco ({rotulo}): {verde} verde · {azul} azul · {vermelho} vermelho · {cinza} fora · {ambar} sem EAN.";
+            Mensagem = $"Preço ({rotulo}): {verde} verde · {azul} azul · {vermelho} vermelho · {cinza} fora · {ambar} sem EAN.";
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao comparar precos:\n{ex.Message}", "Buscar preco",
+            MessageBox.Show($"Erro ao comparar preços:\n{ex.Message}", "Buscar preço",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally

@@ -92,7 +92,7 @@ public sealed class DetalheNotaViewModel : ViewModelBase
         get
         {
             var fornecedor = string.IsNullOrWhiteSpace(_nota.NomeForn) ? _nota.CnpjForn : _nota.NomeForn;
-            return $"{fornecedor} · R$ {_nota.ValorNota:N2}";
+            return $"{TextoExibicao.Limpar(fornecedor)} · R$ {_nota.ValorNota:N2}";
         }
     }
 
@@ -158,7 +158,7 @@ public sealed class DetalheNotaViewModel : ViewModelBase
         var ean = ItemSelecionado.EanParaCruzar;
         if (!EanNormalizer.EhValido(ean))
         {
-            MensagemStatus = "Este item nao tem EAN para copiar.";
+            MensagemStatus = "Este item não tem EAN para copiar.";
             return false;
         }
 
@@ -186,8 +186,8 @@ public sealed class DetalheNotaViewModel : ViewModelBase
             if (tabelas.Count == 0)
             {
                 MessageBox.Show(
-                    "Nenhuma tabela importada. Use Tabelas de preco no menu.",
-                    "Buscar preco",
+                    "Nenhuma tabela importada. Use Tabelas de preço no menu.",
+                    "Buscar preço",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 return;
@@ -258,11 +258,11 @@ public sealed class DetalheNotaViewModel : ViewModelBase
                 ? "1 tabela"
                 : $"{tabelas.Count} tabelas";
             MensagemStatus =
-                $"Preco ({rotuloTabelas}): {verde} verde · {azul} azul · {vermelho} vermelho · {cinza} fora · {ambar} sem EAN.";
+                $"Preço ({rotuloTabelas}): {verde} verde · {azul} azul · {vermelho} vermelho · {cinza} fora · {ambar} sem EAN.";
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao comparar precos:\n{ex.Message}", "Buscar preco",
+            MessageBox.Show($"Erro ao comparar preços:\n{ex.Message}", "Buscar preço",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
@@ -367,7 +367,7 @@ public sealed class DetalheNotaViewModel : ViewModelBase
         catch
         {
             // O estoque e so informativo: sem ele, a conferencia segue normal.
-            MensagemStatus += " Estoque indisponivel agora.";
+            MensagemStatus += " Estoque indisponível agora.";
         }
     }
 
@@ -406,14 +406,14 @@ public sealed class DetalheNotaViewModel : ViewModelBase
             MensagemStatus = EstaVazio
                 ? "Nenhum item encontrado para esta nota."
                 : veioDoSnapshot && _reader is null
-                    ? $"{Itens.Count} item(ns) da foto (VSM indisponivel)."
+                    ? $"{Itens.Count} item(ns) da foto (VSM indisponível)."
                     : $"{Itens.Count} item(ns) carregado(s).";
             OnPropertyChanged(nameof(TextoResumo));
         }
         catch (Exception ex)
         {
             EstaVazio = true;
-            MensagemStatus = "Nao foi possivel carregar os itens.";
+            MensagemStatus = "Não foi possível carregar os itens.";
             MessageBox.Show(
                 $"Erro ao buscar itens:\n{ex.Message}",
                 "Itens da nota",
@@ -454,7 +454,7 @@ public sealed class DetalheNotaViewModel : ViewModelBase
         }
 
         SituacaoVsm = codCompra <= 0 && string.IsNullOrWhiteSpace(status)
-            ? "VSM: sem codigo da compra"
+            ? "VSM: sem código da compra"
             : $"VSM: {StatusCompraVsm.Rotulo(status, reaberta)}";
     }
 
@@ -473,14 +473,14 @@ public sealed class DetalheNotaViewModel : ViewModelBase
     {
         if (CompradorLote is null)
         {
-            MessageBox.Show("Escolha o comprador.", "Enviar pendencia",
+            MessageBox.Show("Escolha o comprador.", "Enviar pendência",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         if (string.IsNullOrWhiteSpace(MotivoLote))
         {
-            MessageBox.Show("Escreva o motivo.", "Enviar pendencia",
+            MessageBox.Show("Escreva o motivo.", "Enviar pendência",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -488,7 +488,7 @@ public sealed class DetalheNotaViewModel : ViewModelBase
         var marcados = Itens.Where(i => i.Selecionado).ToList();
         if (marcados.Count == 0)
         {
-            MessageBox.Show("Marque ao menos um item.", "Enviar pendencia",
+            MessageBox.Show("Marque ao menos um item.", "Enviar pendência",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -507,8 +507,8 @@ public sealed class DetalheNotaViewModel : ViewModelBase
         if (AppSettingsStore.Instance.Data.PessoaIdNestePc <= 0)
         {
             MessageBox.Show(
-                "Escolha quem usa este PC no menu (☰) antes de enviar a divergencia.",
-                "Enviar pendencia",
+                "Escolha quem usa este PC no menu (☰) antes de enviar a divergência.",
+                "Enviar pendência",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             return;
@@ -517,14 +517,14 @@ public sealed class DetalheNotaViewModel : ViewModelBase
         var grupos = Itens.Where(i => i.CompradorId > 0).GroupBy(i => i.CompradorId).ToList();
         if (grupos.Count == 0)
         {
-            MessageBox.Show("Aplique um comprador aos itens marcados.", "Enviar pendencia",
+            MessageBox.Show("Aplique um comprador aos itens marcados.", "Enviar pendência",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         if (grupos.SelectMany(g => g).Any(i => string.IsNullOrWhiteSpace(i.Motivo)))
         {
-            MessageBox.Show("Informe o motivo dos itens marcados.", "Enviar pendencia",
+            MessageBox.Show("Informe o motivo dos itens marcados.", "Enviar pendência",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -532,7 +532,7 @@ public sealed class DetalheNotaViewModel : ViewModelBase
         var erroLink = LinkPrintPendencia.Validar(LinkPrint);
         if (erroLink is not null)
         {
-            MessageBox.Show(erroLink, "Enviar pendencia",
+            MessageBox.Show(erroLink, "Enviar pendência",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -566,11 +566,11 @@ public sealed class DetalheNotaViewModel : ViewModelBase
                 " | ",
                 enviados.Select(i => (i.Motivo ?? string.Empty).Trim()).Where(m => m.Length > 0).Distinct());
             PendenciaEnviada = true;
-            MensagemStatus = $"Nota {_nota.NumNota}: amarelo, enviada para {DestinoEnviado}. Continua na conferencia.";
+            MensagemStatus = $"Nota {_nota.NumNota}: amarelo, enviada para {DestinoEnviado}. Continua na conferência.";
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao enviar a pendencia:\n{ex.Message}", "Enviar pendencia",
+            MessageBox.Show($"Erro ao enviar a pendência:\n{ex.Message}", "Enviar pendência",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally

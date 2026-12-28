@@ -124,8 +124,8 @@ public sealed class GerenciarLojasViewModel : ViewModelBase
             ApelidoSemOrdemSelecionado = ApelidosSemOrdem.FirstOrDefault();
 
             Mensagem = semOrdem.Count > 0
-                ? $"{semOrdem.Count} loja(s) importada(s) ainda sem numero. Atribua abaixo."
-                : "Todas as lojas importadas possuem numero de ordem.";
+                ? $"{semOrdem.Count} loja(s) importada(s) ainda sem número. Atribua abaixo."
+                : "Todas as lojas importadas possuem número de ordem.";
         }
         catch (Exception ex)
         {

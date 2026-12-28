@@ -11,7 +11,7 @@ public sealed class GerenciarMotivosViewModel : ViewModelBase
     private readonly NotaFiscalRepository _repository;
     private MotivoDevolucao? _selecionado;
     private string _novoMotivo = string.Empty;
-    private string _mensagem = "Motivos usados na pre-nota. Desativar esconde da lista, sem apagar o historico.";
+    private string _mensagem = "Motivos usados na pré-nota. Desativar esconde da lista, sem apagar o histórico.";
 
     public GerenciarMotivosViewModel(NotaFiscalRepository repository)
     {

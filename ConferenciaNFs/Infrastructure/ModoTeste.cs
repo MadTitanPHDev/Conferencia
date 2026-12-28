@@ -32,7 +32,7 @@ public static class ModoTeste
 
         throw new InvalidOperationException(
             $"VERSAO DE TESTE: so pode abrir o banco \"{BancoPermitido}\", " +
-            $"mas a configuracao aponta para \"{banco}\". Nada foi gravado.");
+            $"mas a configuração aponta para \"{banco}\". Nada foi gravado.");
     }
 
     /// <summary>

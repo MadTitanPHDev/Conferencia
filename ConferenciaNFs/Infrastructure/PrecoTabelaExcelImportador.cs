@@ -20,7 +20,7 @@ public static class PrecoTabelaExcelImportador
     {
         using var workbook = new XLWorkbook(caminhoArquivo);
         var planilha = workbook.Worksheets.FirstOrDefault()
-            ?? throw new InvalidOperationException("A planilha nao tem abas.");
+            ?? throw new InvalidOperationException("A planilha não tem abas.");
 
         var linhas = planilha.RowsUsed().ToList();
         if (linhas.Count == 0)

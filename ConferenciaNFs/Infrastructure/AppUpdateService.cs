@@ -47,8 +47,8 @@ public static class AppUpdateService
                 {
                     MessageBox.Show(
                         owner,
-                        $"Esta copia nao foi instalada pelo Setup.\nVersao do codigo: {ObterVersaoInstalada()}\n\n" +
-                        "Use o instalador Velopack das lojas para receber atualizacoes pelo GitHub.",
+                        $"Esta cópia não foi instalada pelo Setup.\nVersão do código: {ObterVersaoInstalada()}\n\n" +
+                        "Use o instalador Velopack das lojas para receber atualizações pelo GitHub.",
                         "Atualizacao",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
@@ -65,7 +65,7 @@ public static class AppUpdateService
                 {
                     MessageBox.Show(
                         owner,
-                        $"Voce ja esta na versao mais recente.\n\nVersao instalada: {atual}",
+                        $"Você já está na versão mais recente.\n\nVersão instalada: {atual}",
                         "Atualizacao",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);
@@ -77,12 +77,12 @@ public static class AppUpdateService
             var nova = update.TargetFullRelease.Version.ToString();
             var resposta = MessageBox.Show(
                 owner,
-                $"Ha uma nova versao disponivel.\n\n" +
+                $"Há uma nova versão disponível.\n\n" +
                 $"Atual: {atual}\n" +
                 $"Nova: {nova}\n\n" +
                 "Deseja baixar e reiniciar agora?\n" +
-                $"(Suas configuracoes ficam em {AppSettingsStore.PastaDados} e sao preservadas.)",
-                "Atualizacao disponivel",
+                $"(Suas configurações ficam em {AppSettingsStore.PastaDados} e são preservadas.)",
+                "Atualização disponível",
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Information);
 
@@ -99,7 +99,7 @@ public static class AppUpdateService
 
             MessageBox.Show(
                 owner,
-                $"Nao foi possivel verificar atualizacoes.\n\n{ex.Message}",
+                $"Não foi possível verificar atualizações.\n\n{ex.Message}",
                 "Atualizacao",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

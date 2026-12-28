@@ -104,11 +104,11 @@ public class DivergenciaAmareloTests
 
     [Theory]
     [InlineData("Aberta", 4, 8, null)]
-    [InlineData("Ficou", 4, 8, "Esta divergencia ja foi respondida.")]
-    [InlineData("Devolvida", 4, 8, "Esta divergencia ja foi respondida.")]
-    [InlineData("Cancelada", 4, 8, "Esta divergencia ja foi respondida.")]
-    [InlineData("Aberta", 4, 0, "Escolha quem vai receber a divergencia.")]
-    [InlineData("Aberta", 4, 4, "A divergencia ja esta com essa pessoa.")]
+    [InlineData("Ficou", 4, 8, "Esta divergência já foi respondida.")]
+    [InlineData("Devolvida", 4, 8, "Esta divergência já foi respondida.")]
+    [InlineData("Cancelada", 4, 8, "Esta divergência já foi respondida.")]
+    [InlineData("Aberta", 4, 0, "Escolha quem vai receber a divergência.")]
+    [InlineData("Aberta", 4, 4, "A divergência já está com essa pessoa.")]
     public void TrocaFila_SoAbertaParaOutraPessoa(string status, long atual, long destino, string? erro)
     {
         Assert.Equal(erro, TrocaFilaPendencia.Validar(status, atual, destino));

@@ -210,7 +210,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
     public bool TemLinkPrint => LinkPrintPendencia.Validar(LinkPrint) is null;
 
     public string TextoLinkPrint =>
-        TemLinkPrint ? LinkPrint.Trim() : "Esta pendencia foi enviada sem link de print.";
+        TemLinkPrint ? LinkPrint.Trim() : "Esta pendência foi enviada sem link de print.";
 
     public string Justificativa
     {
@@ -260,7 +260,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
             var marcados = Linhas.Where(l => l.Selecionado).ToList();
             var quantidade = marcados.Sum(l => l.Quantidade);
             var valor = marcados.Sum(l => l.TotalItem);
-            return $"{marcados.Count} marcado(s) · {quantidade:N3} un. · R$ {valor:N2}";
+            return $"{marcados.Count} marcado(s) · {quantidade:#,##0.###} un. · R$ {valor:N2}";
         }
     }
 
@@ -381,8 +381,8 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
                     ? string.Empty
                     : $"Passada de {gravada.TransferidaDeNome.Trim()}.";
                 TextoDistribuidora = string.IsNullOrWhiteSpace(gravada.NomeDistribuidora)
-                    ? _nota.NomeForn
-                    : gravada.NomeDistribuidora;
+                    ? TextoExibicao.Limpar(_nota.NomeForn)
+                    : TextoExibicao.Limpar(gravada.NomeDistribuidora);
                 TextoRemetente = string.IsNullOrWhiteSpace(gravada.EnviadoPorNome)
                     ? string.Empty
                     : $"Enviado por {gravada.EnviadoPorNome}";
@@ -393,7 +393,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
                 EnviadoPorNome = remetente?.Nome ?? string.Empty;
                 TextoRemetente = remetente is null
                     ? "Escolha quem usa este PC no menu antes de enviar."
-                    : $"Voce esta enviando como {remetente.Nome}";
+                    : $"Você está enviando como {remetente.Nome}";
             }
 
             OnPropertyChanged(nameof(TextoRemetente));
@@ -406,7 +406,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
 
             if (!PodeEditar)
             {
-                Mensagem = "Divergencia concluida. Itens em somente leitura.";
+                Mensagem = "Divergência concluída. Itens em somente leitura.";
                 return;
             }
 
@@ -418,18 +418,18 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
 
             if (Linhas.Count == 0)
             {
-                Mensagem = "Nao ha itens desta nota. Abra os itens com o VSM no ar ou sincronize o dia.";
+                Mensagem = "Não há itens desta nota. Abra os itens com o VSM no ar ou sincronize o dia.";
                 return;
             }
 
             Mensagem = _pendenciaId.HasValue
-                ? "Somente os itens enviados nesta pendencia."
-                : "Marque os produtos, a quantidade e um ou mais compradores. A nota continua na conferencia, em amarelo.";
+                ? "Somente os itens enviados nesta pendência."
+                : "Marque os produtos, a quantidade e um ou mais compradores. A nota continua na conferência, em amarelo.";
         }
         catch (Exception ex)
         {
-            Mensagem = "Nao foi possivel carregar a divergencia.";
-            MessageBox.Show($"Erro ao preparar a divergencia:\n{ex.Message}", "Divergencia",
+            Mensagem = "Não foi possível carregar a divergência.";
+            MessageBox.Show($"Erro ao preparar a divergência:\n{ex.Message}", "Divergência",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
@@ -497,19 +497,19 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         var ean = linha.EanParaCopiar;
         if (!EanNormalizer.EhValido(ean))
         {
-            Mensagem = $"{linha.NomeProd} nao tem codigo de barras para copiar.";
+            Mensagem = $"{linha.NomeProd} não tem código de barras para copiar.";
             return false;
         }
 
         try
         {
             Clipboard.SetText(ean);
-            Mensagem = $"Codigo {ean} copiado.";
+            Mensagem = $"Código {ean} copiado.";
             return true;
         }
         catch
         {
-            Mensagem = "Nao foi possivel copiar o codigo de barras.";
+            Mensagem = "Não foi possível copiar o código de barras.";
             return false;
         }
     }
@@ -521,7 +521,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
 
         var confirmar = MessageBox.Show(
             $"A nota {_nota.NumNota} passa para {destino.Nome}.\n\nEla continua amarela, com os mesmos itens, motivo, remetente e link do print.",
-            "Passar divergencia",
+            "Passar divergência",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
         if (confirmar != MessageBoxResult.Yes)
@@ -537,7 +537,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao passar a divergencia:\n{ex.Message}", "Divergencia",
+            MessageBox.Show($"Erro ao passar a divergência:\n{ex.Message}", "Divergência",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -560,7 +560,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         }
         catch
         {
-            Mensagem = "Nao foi possivel copiar o link do print.";
+            Mensagem = "Não foi possível copiar o link do print.";
         }
     }
 
@@ -606,14 +606,14 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
     {
         if (CompradorLote is null)
         {
-            MessageBox.Show("Escolha o comprador.", "Divergencia",
+            MessageBox.Show("Escolha o comprador.", "Divergência",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         if (string.IsNullOrWhiteSpace(MotivoLote))
         {
-            MessageBox.Show("Escreva o motivo.", "Divergencia",
+            MessageBox.Show("Escreva o motivo.", "Divergência",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -621,7 +621,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         var marcados = Linhas.Where(l => l.Selecionado).ToList();
         if (marcados.Count == 0)
         {
-            MessageBox.Show("Marque ao menos um item.", "Divergencia",
+            MessageBox.Show("Marque ao menos um item.", "Divergência",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -641,16 +641,16 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         var erroJustificativa = RespostaPendenciaEfeito.ValidarJustificativa(Justificativa);
         if (erroJustificativa is not null)
         {
-            MessageBox.Show(erroJustificativa, "Divergencia",
+            MessageBox.Show(erroJustificativa, "Divergência",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         var confirmar = MessageBox.Show(
             ficar
-                ? $"A nota {_nota.NumNota} volta para Verde, com a observacao desta divergencia.\n\nA pendencia fica concluida e nao e apagada."
-                : $"A nota {_nota.NumNota} entra na fila de devolucoes com os itens marcados.\n\nA pendencia fica concluida como devolvida e nao e apagada.",
-            ficar ? "Ficar com a divergencia" : "Devolver",
+                ? $"A nota {_nota.NumNota} volta para Verde, com a observação desta divergência.\n\nA pendência fica concluída e não é apagada."
+                : $"A nota {_nota.NumNota} entra na fila de devoluções com os itens marcados.\n\nA pendência fica concluída como devolvida e não é apagada.",
+            ficar ? "Ficar com a divergência" : "Devolver",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
@@ -661,7 +661,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         var erro = DivergenciaValidador.Validar(Linhas, pessoaId);
         if (erro is not null)
         {
-            MessageBox.Show(erro, "Divergencia", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(erro, "Divergência", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -679,18 +679,18 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
                 ficar,
                 Justificativa.Trim());
             MensagemResultado = status == StatusConferenciaValues.Amarelo
-                ? $"Resposta gravada. A nota {_nota.NumNota} continua amarela ate os outros compradores responderem."
+                ? $"Resposta gravada. A nota {_nota.NumNota} continua amarela até os outros compradores responderem."
                 : ficar
                     ? $"Nota {_nota.NumNota} voltou para Verde."
                     : status == StatusConferenciaValues.Laranja
-                        ? $"A mesma compra ja estava na fila. A nota {_nota.NumNota} ficou como ja vista."
-                        : $"Nota {_nota.NumNota} entrou na fila de devolucoes.";
+                        ? $"A mesma compra já estava na fila. A nota {_nota.NumNota} ficou como já vista."
+                        : $"Nota {_nota.NumNota} entrou na fila de devoluções.";
             _confirmou = true;
             Fechar?.Invoke();
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao responder a divergencia:\n{ex.Message}", "Divergencia",
+            MessageBox.Show($"Erro ao responder a divergência:\n{ex.Message}", "Divergência",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -710,7 +710,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
             var erroAtual = DivergenciaValidador.Validar(Linhas, pessoaId);
             if (erroAtual is not null)
             {
-                MessageBox.Show(erroAtual, "Divergencia", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(erroAtual, "Divergência", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
         }
@@ -719,14 +719,14 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
             var erroEnvio = DivergenciaValidador.ValidarAtribuidos(Linhas);
             if (erroEnvio is not null)
             {
-                MessageBox.Show(erroEnvio, "Divergencia", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(erroEnvio, "Divergência", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             var erroLink = LinkPrintPendencia.Validar(LinkPrint);
             if (erroLink is not null)
             {
-                MessageBox.Show(erroLink, "Divergencia", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(erroLink, "Divergência", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
         }
@@ -778,7 +778,7 @@ public sealed class DivergenciaPreNotaViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao gravar a divergencia:\n{ex.Message}", "Divergencia",
+            MessageBox.Show($"Erro ao gravar a divergência:\n{ex.Message}", "Divergência",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally

@@ -31,7 +31,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
     private bool _isCarregando;
     private bool _estaSincronizando;
     private bool _estaVazio = true;
-    private string _mensagemStatus = "Importe um CSV ou sincronize o VSM para comecar.";
+    private string _mensagemStatus = "Importe um CSV ou sincronize o VSM para começar.";
     private DateTime? _dataInicio;
     private DateTime? _dataFim;
     private IReadOnlyList<string> _diasAtivos = [];
@@ -657,13 +657,13 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex)
         {
-            MensagemStatus = "Nao foi possivel sincronizar com o VSM.";
+            MensagemStatus = "Não foi possível sincronizar com o VSM.";
             if (exibirErro)
             {
                 MessageBox.Show(
                     $"Erro ao sincronizar com o VSM:\n{ex.Message}\n\n" +
-                    "O CSV continua disponivel como alternativa.",
-                    "Sincronizacao VSM",
+                    "O CSV continua disponível como alternativa.",
+                    "Sincronização VSM",
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
@@ -820,8 +820,8 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex)
         {
-            MensagemStatus = "Erro ao carregar configuracoes.";
-            MessageBox.Show($"Erro ao carregar configuracoes:\n{ex.Message}", "Erro",
+            MensagemStatus = "Erro ao carregar configurações.";
+            MessageBox.Show($"Erro ao carregar configurações:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -832,12 +832,12 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         {
             await _repository.SalvarHerancaStatusImportacaoAsync(ativa);
             MensagemStatus = ativa
-                ? "Heranca de status na importacao ativada."
-                : "Heranca de status na importacao desativada.";
+                ? "Herança de status na importação ativada."
+                : "Herança de status na importação desativada.";
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao salvar configuracao:\n{ex.Message}", "Erro",
+            MessageBox.Show($"Erro ao salvar configuração:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -855,7 +855,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
                 _diasAtivos = [];
                 AplicarResumoDia(new ResumoDiaConferencia());
                 MensagemStatus = DataInicio.HasValue && DataFim.HasValue
-                    ? $"Intervalo invalido. Maximo de {DataCompraParser.MaxDiasIntervaloPadrao} dia(s)."
+                    ? $"Intervalo inválido. Máximo de {DataCompraParser.MaxDiasIntervaloPadrao} dia(s)."
                     : "Selecione a data inicial e a data final para conferir.";
                 return;
             }
@@ -894,7 +894,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         catch (Exception ex)
         {
             MensagemStatus = "Erro ao carregar dados.";
-            MessageBox.Show($"Erro ao carregar pendencias:\n{ex.Message}", "Erro",
+            MessageBox.Show($"Erro ao carregar pendências:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -913,7 +913,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         if (!IntervaloPronto)
         {
             MessageBox.Show(
-                "Selecione um intervalo valido (data inicial ate data final, no maximo " +
+                "Selecione um intervalo válido (data inicial até data final, no máximo " +
                 $"{DataCompraParser.MaxDiasIntervaloPadrao} dias) antes de importar o CSV.",
                 "Aviso",
                 MessageBoxButton.OK,
@@ -943,7 +943,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
             MessageBox.Show(
                 $"{inseridos} nota(s) nova(s) importada(s) para o dia {diaConferencia}.\n" +
                 "Todas as linhas do CSV ficam na data final do intervalo, independente da data de compra de cada nota.",
-                "Importacao concluida",
+                "Importação concluída",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
 
@@ -951,7 +951,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex)
         {
-            MensagemStatus = "Erro na importacao.";
+            MensagemStatus = "Erro na importação.";
             MessageBox.Show($"Erro ao importar CSV:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
@@ -968,7 +968,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
 
         if (_diasAtivos.Count == 0)
         {
-            MessageBox.Show("Selecione um intervalo antes de abrir a conferencia.", "Aviso",
+            MessageBox.Show("Selecione um intervalo antes de abrir a conferência.", "Aviso",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -1024,7 +1024,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         if (!HerancaStatusImportacao)
         {
             MessageBox.Show(
-                "Ative a heranca de status antes de recalcular.",
+                "Ative a herança de status antes de recalcular.",
                 "Aviso",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -1040,12 +1040,12 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
 
         var confirmar = MessageBox.Show(
             $"Recalcular status herdados das notas de {DataSelecionadaTexto}?\n\n" +
-            "So herda quem ja foi conferido em outro dia (loja + nota + CNPJ, chave NFe ou CodCompra).\n" +
-            "Verde/Azul no historico viram Laranja. Pendente no historico nao pinta nada.\n" +
-            "Laranja sem conferencia anterior volta para branco.\n" +
-            "Notas que o operador ja conferiu hoje (exceto Laranja automatico) permanecem.\n" +
-            "Devolucoes nao serao alteradas.",
-            "Recalcular heranca do dia",
+            "Só herda quem já foi conferido em outro dia (loja + nota + CNPJ, chave NFe ou CodCompra).\n" +
+            "Verde/Azul no histórico viram Laranja. Pendente no histórico não pinta nada.\n" +
+            "Laranja sem conferência anterior volta para branco.\n" +
+            "Notas que o operador já conferiu hoje (exceto Laranja automático) permanecem.\n" +
+            "Devoluções não serão alteradas.",
+            "Recalcular herança do dia",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
@@ -1061,8 +1061,8 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
 
             MensagemStatus = $"{atualizadas} nota(s) atualizada(s) em {DataSelecionadaTexto}.";
             MessageBox.Show(
-                $"{atualizadas} nota(s) atualizada(s) com base no historico anterior.",
-                "Recalculo concluido",
+                $"{atualizadas} nota(s) atualizada(s) com base no histórico anterior.",
+                "Recálculo concluído",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
 
@@ -1070,7 +1070,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex)
         {
-            MensagemStatus = "Erro ao recalcular heranca.";
+            MensagemStatus = "Erro ao recalcular herança.";
             MessageBox.Show($"Erro ao recalcular:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
@@ -1123,13 +1123,13 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         try
         {
             IsCarregando = true;
-            MensagemStatus = "Preparando exportacao total...";
+            MensagemStatus = "Preparando exportação total...";
             ((AsyncRelayCommand)ExportarTodasCommand).RaiseCanExecuteChanged();
 
             var notas = await _repository.ObterTodasNotasPorDataAsync(_diasAtivos);
             if (notas.Count == 0)
             {
-                MessageBox.Show("Nao ha notas para exportar neste intervalo.", "Aviso",
+                MessageBox.Show("Não há notas para exportar neste intervalo.", "Aviso",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
@@ -1137,7 +1137,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
             var nomeArquivo = $"{SanitizarNomeArquivo(DataSelecionadaTexto)}_conferencia_todas_lojas.xlsx";
             var dialog = new SaveFileDialog
             {
-                Title = "Exportar conferencia de todas as lojas",
+                Title = "Exportar conferência de todas as lojas",
                 Filter = "Planilha Excel (*.xlsx)|*.xlsx",
                 FileName = nomeArquivo,
                 DefaultExt = ".xlsx"
@@ -1151,17 +1151,17 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
 
             await Task.Run(() => ConferenciaExportador.ExportarTodas(caminho, DataSelecionadaTexto, notas));
 
-            MensagemStatus = $"Exportacao total concluida: {Path.GetFileName(caminho)}";
+            MensagemStatus = $"Exportação total concluída: {Path.GetFileName(caminho)}";
             MessageBox.Show(
                 $"{notas.Count} nota(s) de {Lojas.Count} loja(s) exportada(s):\n{caminho}",
-                "Exportacao concluida",
+                "Exportação concluída",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
         }
         catch (Exception ex)
         {
-            MensagemStatus = "Erro na exportacao total.";
-            MessageBox.Show($"Erro ao exportar conferencia:\n{ex.Message}", "Erro",
+            MensagemStatus = "Erro na exportação total.";
+            MessageBox.Show($"Erro ao exportar conferência:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -1237,7 +1237,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
             var resultado = await _repository.ImportarNomesDistribuidorasAsync(planilha);
             MessageBox.Show(
                 $"Nomes preenchidos: {resultado.Preenchidos}\n" +
-                $"Ja tinham nome e foram mantidos: {resultado.JaTinhamNome}\n" +
+                $"Já tinham nome e foram mantidos: {resultado.JaTinhamNome}\n" +
                 $"Predileta mantida no lugar de Cimed: {resultado.PrediletaMantida}\n" +
                 $"CNPJ da planilha sem cadastro: {resultado.ForaDoCadastro}",
                 "Importar distribuidoras",
@@ -1351,7 +1351,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         if (dia is null)
         {
             MessageBox.Show(
-                "Nao foi possivel identificar o dia desta conferencia.",
+                "Não foi possível identificar o dia desta conferência.",
                 "Pesquisar nota",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
@@ -1439,7 +1439,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         if (_syncVsm is null)
         {
             MessageBox.Show(
-                "A conexao com o VSM nao esta configurada.\nNao e possivel pesquisar produto por EAN.",
+                "A conexão com o VSM não está configurada.\nNão é possível pesquisar produto por EAN.",
                 "Pesquisar produto",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -1469,7 +1469,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
 
         var confirmar = MessageBox.Show(
             "Isso copia lojas e notas do SQLite para o PostgreSQL.\n" +
-            "Notas ja existentes (mesma chave) serao atualizadas com status/observacao do SQLite.\n\nContinuar?",
+            "Notas já existentes (mesma chave) serão atualizadas com status/observação do SQLite.\n\nContinuar?",
             "Migrar SQLite → PostgreSQL",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
@@ -1487,15 +1487,15 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
                 _repository.ConnectionString);
 
             MensagemStatus =
-                $"Migracao concluida: {resultado.NotasInseridas} nota(s) nova(s), " +
+                $"Migração concluída: {resultado.NotasInseridas} nota(s) nova(s), " +
                 $"{resultado.NotasAtualizadas} atualizada(s), {resultado.LojasInseridas} loja(s).";
 
             MessageBox.Show(
-                $"Migracao concluida.\n\n" +
+                $"Migração concluída.\n\n" +
                 $"Notas novas: {resultado.NotasInseridas}\n" +
                 $"Notas atualizadas: {resultado.NotasAtualizadas}\n" +
                 $"Lojas processadas: {resultado.LojasInseridas}",
-                "Migracao concluida",
+                "Migração concluída",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
 
@@ -1503,7 +1503,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         }
         catch (Exception ex)
         {
-            MensagemStatus = "Erro na migracao SQLite → PostgreSQL.";
+            MensagemStatus = "Erro na migração SQLite → PostgreSQL.";
             MessageBox.Show($"Erro ao migrar:\n{ex.Message}", "Erro",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }

@@ -16,6 +16,6 @@ public static class ValorMonetarioParser
         if (decimal.TryParse(normalizado, NumberStyles.Number, CulturaPtBr, out var resultado))
             return resultado;
 
-        throw new FormatException($"Valor monetario invalido: \"{valorBruto}\".");
+        throw new FormatException($"Valor monetário inválido: \"{valorBruto}\".");
     }
 }

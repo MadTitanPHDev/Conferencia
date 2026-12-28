@@ -148,7 +148,7 @@ public sealed class ConsultaCmedViewModel : ViewModelBase
         catch (Exception ex)
         {
             if (!meta.Importado)
-                Mensagem = "Nao foi possivel consultar a ANVISA. " + ex.Message;
+                Mensagem = "Não foi possível consultar a ANVISA. " + ex.Message;
             return;
         }
 
@@ -156,7 +156,7 @@ public sealed class ConsultaCmedViewModel : ViewModelBase
         if (meta.Importado && string.Equals(meta.FontePmc, nome, StringComparison.OrdinalIgnoreCase))
         {
             if (forcar)
-                Mensagem = $"A lista ja esta na publicacao de {meta.Publicacao}.";
+                Mensagem = $"A lista já está na publicação de {meta.Publicacao}.";
             return;
         }
 
@@ -178,15 +178,15 @@ public sealed class ConsultaCmedViewModel : ViewModelBase
             Mensagem = "Lendo as planilhas. A primeira vez leva alguns minutos.";
             var resultado = await _repository.ImportarCatalogoCmedAsync(pmc, pmvg, progresso);
             AplicarAliquotas(resultado.Aliquotas);
-            Mensagem = $"Lista da ANVISA gravada. Publicacao {resultado.Publicacao}. {resultado.Produtos.Count} apresentacoes.";
+            Mensagem = $"Lista da ANVISA gravada. Publicação {resultado.Publicacao}. {resultado.Produtos.Count} apresentações.";
             if (Termo.Trim().Length >= 2)
                 await BuscarAsync();
         }
         catch (Exception ex)
         {
             Mensagem = meta.Importado
-                ? TextoCatalogo(meta) + " A atualizacao nao entrou: " + ex.Message
-                : "Nao foi possivel baixar a lista da ANVISA. " + ex.Message;
+                ? TextoCatalogo(meta) + " A atualização não entrou: " + ex.Message
+                : "Não foi possível baixar a lista da ANVISA. " + ex.Message;
         }
         finally
         {
@@ -195,7 +195,7 @@ public sealed class ConsultaCmedViewModel : ViewModelBase
     }
 
     private static string TextoCatalogo(NotaFiscalRepository.CmedMetadados meta)
-        => $"Publicacao CMED {meta.Publicacao}. {meta.TotalProdutos} apresentacoes, importadas em {meta.ImportadoEm}.";
+        => $"Publicação CMED {meta.Publicacao}. {meta.TotalProdutos} apresentações, importadas em {meta.ImportadoEm}.";
 
     private async Task BuscarAsync()
     {
@@ -229,12 +229,21 @@ public sealed class ConsultaCmedViewModel : ViewModelBase
         if (aliquotas.Count == 0)
             return;
 
-        Aliquotas.Clear();
-        foreach (var aliquota in aliquotas)
-            Aliquotas.Add(aliquota);
+        // Sem limpar a lista: tirar a alíquota escolhida, mesmo por um instante, deixa a caixa vazia na tela.
+        for (var i = 0; i < aliquotas.Count; i++)
+        {
+            var atual = Aliquotas.IndexOf(aliquotas[i]);
+            if (atual < 0)
+                Aliquotas.Insert(Math.Min(i, Aliquotas.Count), aliquotas[i]);
+            else if (atual != i && i < Aliquotas.Count)
+                Aliquotas.Move(atual, i);
+        }
 
-        if (!Aliquotas.Contains(Aliquota))
-            Aliquota = Aliquotas.Contains(AliquotaPadrao) ? AliquotaPadrao : Aliquotas[0];
+        if (!aliquotas.Contains(Aliquota))
+            Aliquota = aliquotas.Contains(AliquotaPadrao) ? AliquotaPadrao : aliquotas[0];
+
+        while (Aliquotas.Count > aliquotas.Count)
+            Aliquotas.RemoveAt(Aliquotas.Count - 1);
     }
 
     private void Repintar()

@@ -9,7 +9,7 @@ public static class CmedTarja
     public const string Controlado = "Controlado";
     public const string Receita = "Receita";
     public const string VendaLivre = "Venda livre";
-    public const string NaoInformada = "Tarja nao informada";
+    public const string NaoInformada = "Tarja não informada";
 
     public static bool EhControlado(string? tarja)
     {

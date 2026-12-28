@@ -17,7 +17,7 @@ public sealed class PesquisarProdutoViewModel : ViewModelBase
     private DateTime? _dataInicio = DateTime.Today.AddDays(-30);
     private DateTime? _dataFim;
     private string _custoMinimoTexto = string.Empty;
-    private string _mensagemPesquisa = "Informe o EAN e a data inicial. Loja, distribuidora, status e devolucao sao opcionais.";
+    private string _mensagemPesquisa = "Informe o EAN e a data inicial. Loja, distribuidora, status e devolução são opcionais.";
     private bool _pesquisaRealizada;
     private bool _isPesquisando;
     private ItemEanPesquisaResultado? _itemSelecionado;
@@ -175,7 +175,7 @@ public sealed class PesquisarProdutoViewModel : ViewModelBase
         {
             var numero = ItemSelecionado.NumNota.Trim();
             Clipboard.SetText(numero);
-            MensagemPesquisa = $"Numero da nota {numero} copiado.";
+            MensagemPesquisa = $"Número da nota {numero} copiado.";
             return true;
         }
         catch
@@ -223,7 +223,7 @@ public sealed class PesquisarProdutoViewModel : ViewModelBase
         if (DataFim.HasValue && DataFim.Value.Date < DataInicio.Value.Date)
         {
             MessageBox.Show(
-                "A data final nao pode ser anterior a data inicial.",
+                "A data final não pode ser anterior à data inicial.",
                 "Pesquisar produto",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -233,7 +233,7 @@ public sealed class PesquisarProdutoViewModel : ViewModelBase
         if (!TentarLerCustoMinimo(CustoMinimoTexto, out var custoMinimo))
         {
             MessageBox.Show(
-                "Custo minimo invalido. Use o formato 12,03 ou deixe em branco.",
+                "Custo mínimo inválido. Use o formato 12,03 ou deixe em branco.",
                 "Pesquisar produto",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -329,7 +329,7 @@ public sealed class PesquisarProdutoViewModel : ViewModelBase
             ItemSelecionado = Resultados.FirstOrDefault();
 
             var periodo = DataFim.HasValue
-                ? $"{DataCompraParser.Formatar(DataInicio.Value)} a {DataCompraParser.Formatar(DataFim.Value)}"
+                ? $"de {DataCompraParser.Formatar(DataInicio.Value)} a {DataCompraParser.Formatar(DataFim.Value)}"
                 : $"a partir de {DataCompraParser.Formatar(DataInicio.Value)}";
             var filtroCusto = custoMinimo.HasValue
                 ? $" e custo acima de R$ {custoMinimo.Value.ToString("N2", CultureInfo.GetCultureInfo("pt-BR"))}"
@@ -340,8 +340,8 @@ public sealed class PesquisarProdutoViewModel : ViewModelBase
 
             MensagemPesquisa = Resultados.Count switch
             {
-                0 => $"Nenhuma ocorrencia do EAN {ean} em {periodo}{filtroCusto}.{avisoLimite}",
-                _ => $"{Resultados.Count} ocorrencia(s) do EAN {ean} em {periodo}{filtroCusto}.{avisoLimite}"
+                0 => $"Nenhuma ocorrência do EAN {ean}, {periodo}{filtroCusto}.{avisoLimite}",
+                _ => $"{Resultados.Count} ocorrência(s) do EAN {ean}, {periodo}{filtroCusto}.{avisoLimite}"
             };
         }
         catch (Exception ex)
@@ -373,7 +373,7 @@ public sealed class PesquisarProdutoViewModel : ViewModelBase
         PesquisaRealizada = false;
         ItemSelecionado = null;
         OnPropertyChanged(nameof(ExibirResultados));
-        MensagemPesquisa = "Informe o EAN e a data inicial. Loja, distribuidora, status e devolucao sao opcionais.";
+        MensagemPesquisa = "Informe o EAN e a data inicial. Loja, distribuidora, status e devolução são opcionais.";
     }
 
     private static bool TentarLerCustoMinimo(string? texto, out decimal? valor)
@@ -427,7 +427,7 @@ public sealed class PesquisarProdutoViewModel : ViewModelBase
                 DistribuidoraOpcoes.Add(new StatusPesquisaOpcao
                 {
                     Valor = cnpj,
-                    Rotulo = string.IsNullOrWhiteSpace(dist.NomeForn) ? dist.CnpjForn.Trim() : dist.NomeForn.Trim()
+                    Rotulo = string.IsNullOrWhiteSpace(dist.NomeForn) ? dist.CnpjForn.Trim() : TextoExibicao.Limpar(dist.NomeForn).Trim()
                 });
             }
 
@@ -436,7 +436,7 @@ public sealed class PesquisarProdutoViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MensagemPesquisa = "Nao foi possivel carregar lojas e distribuidoras.";
+            MensagemPesquisa = "Não foi possível carregar lojas e distribuidoras.";
             MessageBox.Show(
                 $"Erro ao carregar lojas e distribuidoras:\n{ex.Message}",
                 "Pesquisar produto",

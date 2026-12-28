@@ -13,7 +13,7 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
     private readonly NotaFiscalRepository _repository;
     private readonly VsmComprasReader? _reader;
     private PendenciaCompraResumo? _selecionada;
-    private string _mensagem = "Carregando divergencias enviadas...";
+    private string _mensagem = "Carregando divergências enviadas...";
     private bool _isCarregando;
     private bool _mostrarConcluidas;
     private bool _devolvidasPeloComprador;
@@ -108,7 +108,7 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
             {
                 Pendencias.Clear();
                 Selecionada = null;
-                Mensagem = "Escolha quem usa este PC no menu para ver as pendencias.";
+                Mensagem = "Escolha quem usa este PC no menu para ver as pendências.";
                 return;
             }
 
@@ -118,7 +118,7 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
             {
                 Pendencias.Clear();
                 Selecionada = null;
-                Mensagem = "Escolha quem usa este PC no menu para ver as pendencias.";
+                Mensagem = "Escolha quem usa este PC no menu para ver as pendências.";
                 return;
             }
 
@@ -152,25 +152,25 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
                     : string.Empty;
                 Mensagem = Pendencias.Count == 0
                     ? "Nenhuma nota devolvida pelo comprador."
-                    : $"{Pendencias.Count} nota(s) devolvida(s) pelo comprador.{cor} Duplo clique abre a pre-nota de devolucao.";
+                    : $"{Pendencias.Count} nota(s) devolvida(s) pelo comprador.{cor} Duplo clique abre a pré-nota de devolução.";
                 return;
             }
 
-            var escopo = verTodas ? "de todos" : "enviadas para voce";
+            var escopo = verTodas ? "de todos" : "enviadas para você";
             Mensagem = MostrarConcluidas
                 ? (Pendencias.Count == 0
-                    ? "Nenhuma divergencia concluida. Respostas ficam gravadas e nao sao apagadas."
-                    : $"{Pendencias.Count} divergencia(s) concluida(s) {escopo}.")
+                    ? "Nenhuma divergência concluída. Respostas ficam gravadas e não são apagadas."
+                    : $"{Pendencias.Count} divergência(s) concluída(s) {escopo}.")
                 : (Pendencias.Count == 0
                     ? (verTodas
-                        ? "Nenhuma divergencia enviada em aberto."
-                        : "Nenhuma pendencia enviada para voce.")
-                    : $"{Pendencias.Count} divergencia(s) {escopo}.");
+                        ? "Nenhuma divergência enviada em aberto."
+                        : "Nenhuma pendência enviada para você.")
+                    : $"{Pendencias.Count} divergência(s) {escopo}.");
         }
         catch (Exception ex)
         {
-            Mensagem = "Erro ao carregar divergencias.";
-            MessageBox.Show($"Erro ao carregar divergencias:\n{ex.Message}", "Divergencias",
+            Mensagem = "Erro ao carregar divergências.";
+            MessageBox.Show($"Erro ao carregar divergências:\n{ex.Message}", "Divergências",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
@@ -220,7 +220,7 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
         var link = item?.LinkPrint?.Trim() ?? string.Empty;
         if (LinkPrintPendencia.Validar(link) is not null)
         {
-            Mensagem = "Esta pendencia nao tem link de print.";
+            Mensagem = "Esta pendência não tem link de print.";
             return false;
         }
 
@@ -232,7 +232,7 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
         }
         catch
         {
-            Mensagem = "Nao foi possivel copiar o link do print.";
+            Mensagem = "Não foi possível copiar o link do print.";
             return false;
         }
     }
@@ -245,7 +245,7 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
         try
         {
             Clipboard.SetText(Selecionada.NumNota.Trim());
-            Mensagem = $"Numero da nota {Selecionada.NumNota.Trim()} copiado.";
+            Mensagem = $"Número da nota {Selecionada.NumNota.Trim()} copiado.";
             return true;
         }
         catch
@@ -266,7 +266,7 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
             var nota = await _repository.ObterNotaPorIdAsync(Selecionada.NotaFiscalId);
             if (nota is null)
             {
-                MessageBox.Show("Nota nao encontrada no cadastro.", "Divergencias",
+                MessageBox.Show("Nota não encontrada no cadastro.", "Divergências",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
@@ -295,7 +295,7 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Erro ao abrir a pre-nota:\n{ex.Message}", "Divergencias",
+            MessageBox.Show($"Erro ao abrir a pré-nota:\n{ex.Message}", "Divergências",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
@@ -306,8 +306,8 @@ public sealed class PendenciasCompraViewModel : ViewModelBase
         if (devolucao is null)
         {
             MessageBox.Show(
-                "Esta nota ainda nao entrou na fila de devolucoes. Se outro comprador ainda nao respondeu, ela continua amarela.",
-                "Devolucoes",
+                "Esta nota ainda não entrou na fila de devoluções. Se outro comprador ainda não respondeu, ela continua amarela.",
+                "Devoluções",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
             return;

@@ -41,14 +41,14 @@ public partial class MainWindow : Window
                 : $"{ex.Message}\n{ex.InnerException.Message}";
 
             MessageBox.Show(
-                "Nao foi possivel conectar ao PostgreSQL.\n\n" +
+                "Não foi possível conectar ao PostgreSQL.\n\n" +
                 $"{detalhe}\n\n" +
                 "Verifique:\n" +
                 $"• ConnectionString em {AppSettingsStore.Instance.CaminhoArquivo}\n" +
-                "• Servico PostgreSQL em execucao neste PC\n" +
+                "• Serviço PostgreSQL em execução neste PC\n" +
                 "• Firewall liberando a porta 5432 (para colegas na rede)\n" +
-                "• Host, usuario e senha corretos",
-                "Erro de conexao",
+                "• Host, usuário e senha corretos",
+                "Erro de conexão",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
 

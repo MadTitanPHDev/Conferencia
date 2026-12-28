@@ -14,7 +14,7 @@ public static class ComparacaoPrecoValores
     public static string ObterRotulo(string? resultado) => resultado switch
     {
         Verde => "NF mais barata ou igual",
-        AzulClaro => "Ate 10% mais cara",
+        AzulClaro => "Até 10% mais cara",
         Vermelho => "NF mais cara",
         Cinza => "EAN fora da planilha",
         Ambar => "Sem EAN",

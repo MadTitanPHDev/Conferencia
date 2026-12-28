@@ -54,13 +54,13 @@ public static class DataCompraParser
         var a = inicio.Date;
         var b = fim.Date;
         if (b < a)
-            throw new ArgumentException("A data final nao pode ser anterior a data inicial.", nameof(fim));
+            throw new ArgumentException("A data final não pode ser anterior à data inicial.", nameof(fim));
 
         var total = (b - a).Days + 1;
         if (total > maxDias)
             throw new ArgumentOutOfRangeException(
                 nameof(fim),
-                $"O intervalo nao pode ter mais de {maxDias} dia(s).");
+                $"O intervalo não pode ter mais de {maxDias} dia(s).");
 
         var dias = new List<DateTime>(total);
         for (var d = a; d <= b; d = d.AddDays(1))

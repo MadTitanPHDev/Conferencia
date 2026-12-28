@@ -21,7 +21,7 @@ public sealed class GerenciarDistribuidorasViewModel : ViewModelBase
     {
         _repository = repository;
         Distribuidoras = new ObservableCollection<Distribuidora>();
-        FiltrosModo = new ObservableCollection<string>(["Todas", "Rastreando", "Sem prazo", "Nao rastreando"]);
+        FiltrosModo = new ObservableCollection<string>(["Todas", "Rastreando", "Sem prazo", "Não rastreando"]);
 
         SalvarEdicaoCommand = new AsyncRelayCommand(_ => SalvarEdicaoAsync(), _ => Selecionada is not null);
         AlternarRastreioCommand = new AsyncRelayCommand(
@@ -117,7 +117,7 @@ public sealed class GerenciarDistribuidorasViewModel : ViewModelBase
             var rastreando = _todas.Count(d => d.RastrearPrazo);
             var semPrazo = _todas.Count(d => d.RastrearPrazo && !d.PrazoDevolucaoDias.HasValue);
             Mensagem = $"{_todas.Count} distribuidora(s) · {rastreando} com rastreio" +
-                       (semPrazo > 0 ? $" · {semPrazo} com prazo nao configurado" : string.Empty);
+                       (semPrazo > 0 ? $" · {semPrazo} com prazo não configurado" : string.Empty);
         }
         catch (Exception ex)
         {
@@ -135,7 +135,7 @@ public sealed class GerenciarDistribuidorasViewModel : ViewModelBase
         {
             "Rastreando" => query.Where(d => d.RastrearPrazo),
             "Sem prazo" => query.Where(d => d.RastrearPrazo && !d.PrazoDevolucaoDias.HasValue),
-            "Nao rastreando" => query.Where(d => !d.RastrearPrazo),
+            "Não rastreando" => query.Where(d => !d.RastrearPrazo),
             _ => query
         };
 
@@ -183,10 +183,10 @@ public sealed class GerenciarDistribuidorasViewModel : ViewModelBase
             var rastreando = _todas.Count(d => d.RastrearPrazo);
             var semPrazo = _todas.Count(d => d.RastrearPrazo && !d.PrazoDevolucaoDias.HasValue);
             Mensagem = $"{distribuidora.NomeForn}: rastreio {(novoRastreio ? "ativado" : "desativado")} · {_todas.Count} cadastro(s) · {rastreando} com rastreio"
-                       + (semPrazo > 0 ? $" · {semPrazo} com prazo nao configurado" : string.Empty);
+                       + (semPrazo > 0 ? $" · {semPrazo} com prazo não configurado" : string.Empty);
 
             // Se o filtro atual esconder a linha, reaplica a lista.
-            if (FiltroModo is "Rastreando" or "Nao rastreando" or "Sem prazo")
+            if (FiltroModo is "Rastreando" or "Não rastreando" or "Sem prazo")
                 AplicarFiltro();
         }
         catch (Exception ex)
@@ -209,7 +209,7 @@ public sealed class GerenciarDistribuidorasViewModel : ViewModelBase
             if (!int.TryParse(textoPrazo, out var dias) || dias < 0)
             {
                 MessageBox.Show(
-                    "Informe um prazo em dias valido (numero inteiro >= 0) ou deixe em branco.",
+                    "Informe um prazo em dias válido (número inteiro >= 0) ou deixe em branco.",
                     "Aviso",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);

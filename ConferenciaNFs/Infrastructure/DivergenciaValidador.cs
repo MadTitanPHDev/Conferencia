@@ -7,7 +7,7 @@ public static class DivergenciaValidador
     public static string? Validar(IEnumerable<DivergenciaLinha> linhas, long pessoaId)
     {
         if (pessoaId <= 0)
-            return "Escolha a pessoa que vai receber a divergencia.";
+            return "Escolha a pessoa que vai receber a divergência.";
 
         var escolhidas = linhas.Where(l => l.Selecionado).ToList();
         if (escolhidas.Count == 0)
@@ -19,7 +19,7 @@ public static class DivergenciaValidador
                 return $"Informe a quantidade de {linha.NomeProd}.";
 
             if (linha.Quantidade > linha.QuantidadeNota)
-                return $"A quantidade de {linha.NomeProd} nao pode ser maior que a da NF ({linha.QuantidadeNota:N3}).";
+                return $"A quantidade de {linha.NomeProd} não pode ser maior que a da NF ({linha.QuantidadeNota:#,##0.###}).";
         }
 
         return null;
@@ -37,7 +37,7 @@ public static class DivergenciaValidador
                 return $"Informe a quantidade de {linha.NomeProd}.";
 
             if (linha.Quantidade > linha.QuantidadeNota)
-                return $"A quantidade de {linha.NomeProd} nao pode ser maior que a da NF ({linha.QuantidadeNota:N3}).";
+                return $"A quantidade de {linha.NomeProd} não pode ser maior que a da NF ({linha.QuantidadeNota:#,##0.###}).";
 
             if (string.IsNullOrWhiteSpace(linha.Motivo))
                 return $"Informe o motivo de {linha.NomeProd}.";

@@ -88,14 +88,14 @@ public static class AvisoDevolucaoPrazo
             return $"{nota} · sem prazo rastreado";
 
         if (item.PrazoDias is null || item.Emissao is null)
-            return $"{nota} · prazo nao configurado";
+            return $"{nota} · prazo não configurado";
 
         var restantes = (item.Emissao.Value.Date.AddDays(item.PrazoDias.Value) - hoje.Date).Days;
         if (restantes > DiasParaAcabar)
             return null;
 
         if (restantes < 0)
-            return $"{nota} · vencida ha {Math.Abs(restantes)} dia(s)";
+            return $"{nota} · vencida há {Math.Abs(restantes)} dia(s)";
 
         if (restantes == 0)
             return $"{nota} · vence hoje";

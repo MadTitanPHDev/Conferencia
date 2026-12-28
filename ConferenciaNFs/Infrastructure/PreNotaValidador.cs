@@ -17,7 +17,7 @@ public static class PreNotaValidador
                 return $"Informe a quantidade a devolver de {linha.NomeProd}.";
 
             if (linha.QuantidadeDevolver > linha.QuantidadeNota)
-                return $"A quantidade de {linha.NomeProd} nao pode ser maior que a da NF ({linha.QuantidadeNota:N3}).";
+                return $"A quantidade de {linha.NomeProd} não pode ser maior que a da NF ({linha.QuantidadeNota:#,##0.###}).";
 
             if (string.IsNullOrWhiteSpace(linha.Motivo))
                 return $"Selecione o motivo de {linha.NomeProd}.";

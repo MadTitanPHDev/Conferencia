@@ -90,7 +90,7 @@ public sealed class ItemNotaPrecoLinha : ViewModelBase
             estaNota,
             .. outras.Select(o => new OutraNotaDetalhe(
                 o.NumNota,
-                o.NomeForn.Length > 0 ? o.NomeForn : o.CnpjForn,
+                o.NomeForn.Length > 0 ? TextoExibicao.Limpar(o.NomeForn) : o.CnpjForn,
                 OutrasNotasAbertas.TextoData(o.DataCompra, hoje),
                 EstoqueSugestao.TextoQuantidade(o.Quantidade),
                 OutrasNotasAbertas.EhAntiga(o.DataCompra, hoje)))
