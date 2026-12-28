@@ -21,7 +21,7 @@ public static class AvisoPendenciaJanela
         if (resolvidas.Count > 4)
             linhas.Add($"e mais {resolvidas.Count - 4}");
 
-        MostrarTexto("Pendencia resolvida", "O comprador respondeu\n\n" + string.Join("\n", linhas));
+        MostrarTexto("Pendência resolvida", "O comprador respondeu\n\n" + string.Join("\n", linhas));
     }
 
     public static void MostrarLembrete(IReadOnlyList<string> linhas)
@@ -34,7 +34,7 @@ public static class AvisoPendenciaJanela
             visiveis.Add($"e mais {linhas.Count - visiveis.Count}");
 
         MostrarTexto(
-            "Pendencia em aberto",
+            "Pendência em aberto",
             "Ainda aguardando sua resposta\n\n" + string.Join("\n", visiveis),
             TimeSpan.FromSeconds(14));
     }
@@ -48,7 +48,7 @@ public static class AvisoPendenciaJanela
         if (novas.Count > linhas.Count)
             linhas.Add($"e mais {novas.Count - linhas.Count}");
 
-        MostrarTexto("Nova pendencia", "Nova pendencia para voce\n\n" + string.Join("\n", linhas));
+        MostrarTexto("Nova pendência", "Nova pendência para você\n\n" + string.Join("\n", linhas));
     }
 
     public static void MostrarItens(IReadOnlyList<AlertaItemDisparo> disparos)

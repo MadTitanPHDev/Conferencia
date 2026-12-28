@@ -15,7 +15,7 @@
                    FontSize="18"
                    TextWrapping="Wrap"
                    Margin="0,0,0,8"/>
-        <TextBlock Text="Enviar abre a pre-nota para uma pessoa do cadastro. A nota continua na conferencia. So deixar amarelo nao cria pendencia."
+        <TextBlock Text="Enviar abre a pré-nota para uma pessoa do cadastro. A nota continua na conferência. Só deixar amarelo não cria pendência."
                    Style="{StaticResource PageSubtitleStyle}"
                    TextWrapping="Wrap"
                    Margin="0,0,0,16"/>
@@ -25,7 +25,7 @@
                 HorizontalAlignment="Stretch"
                 Padding="12,8"
                 Margin="0,0,0,8"/>
-        <Button Content="So deixar amarelo para nos"
+        <Button Content="Só deixar amarelo para nós"
                 Click="Somente_Click"
                 Style="{StaticResource SecondaryButtonStyle}"
                 HorizontalAlignment="Stretch"

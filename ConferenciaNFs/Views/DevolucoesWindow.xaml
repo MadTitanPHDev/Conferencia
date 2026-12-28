@@ -7,6 +7,7 @@
         FontFamily="{StaticResource Font.Primary}"
         Focusable="True">
 
+    <infra:PaginaRolavel>
     <Grid x:Name="RaizConteudo" Margin="0" Opacity="0">
         <Grid.RenderTransform>
             <TranslateTransform X="24"/>
@@ -16,7 +17,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="*" MinHeight="220"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
@@ -82,7 +83,8 @@
                                Margin="0,2,8,2"/>
                     <DatePicker SelectedDate="{Binding DataMinimaRastreio, UpdateSourceTrigger=PropertyChanged}"
                                 Width="130"
-                                Height="28"
+                                Height="30"
+                                MinHeight="30"
                                 Margin="0,2,10,2"
                                 VerticalAlignment="Center"
                                 Language="pt-BR"
@@ -105,20 +107,17 @@
             </DockPanel>
         </Border>
 
-        <UniformGrid Grid.Row="2" Columns="4" Margin="0,0,0,8">
-            <Border Style="{StaticResource SurfaceCardStyle}" Padding="10,8" Margin="0,0,6,0">
+        <UniformGrid Grid.Row="2"
+                     Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ColumnsFromWidthConverter}, ConverterParameter='210;4;par'}"
+                     Margin="0,0,-6,2">
+            <Border Style="{StaticResource SurfaceCardStyle}" Padding="10,8" Margin="0,0,6,6">
                 <StackPanel>
                     <TextBlock Text="PENDENTES" Style="{StaticResource SectionTitleStyle}"/>
-                    <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}">
-                        <Run Text="{Binding Painel.Pendentes, Mode=OneWay}"/>
-                        <Run Text=" · R$ "/>
-                        <Run Text="{Binding Painel.ValorPendentes, Mode=OneWay, StringFormat=N2}"/>
+                    <TextBlock FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextPrimary}">
+                        <Run Text="{Binding Painel.Pendentes, Mode=OneWay}"/><Run Text=" · R$ "/><Run Text="{Binding Painel.ValorPendentes, Mode=OneWay, StringFormat=N2}"/>
                     </TextBlock>
                     <TextBlock Style="{StaticResource PageSubtitleStyle}" FontSize="11" Margin="0,4,0,0">
-                        <Run Text="{Binding Painel.Vencidas, Mode=OneWay}"/>
-                        <Run Text=" vencida(s) · "/>
-                        <Run Text="{Binding Painel.AVencer, Mode=OneWay}"/>
-                        <Run Text=" a vencer"/>
+                        <Run Text="{Binding Painel.Vencidas, Mode=OneWay}"/><Run Text=" vencida(s) · "/><Run Text="{Binding Painel.AVencer, Mode=OneWay}"/><Run Text=" a vencer"/>
                     </TextBlock>
                     <TextBlock Text="{Binding TextoTopLojas}"
                                Style="{StaticResource PageSubtitleStyle}"
@@ -127,27 +126,22 @@
                                Margin="0,4,0,0"/>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource SurfaceCardStyle}" Padding="10,8" Margin="0,0,6,0">
+            <Border Style="{StaticResource SurfaceCardStyle}" Padding="10,8" Margin="0,0,6,6">
                 <StackPanel>
                     <TextBlock Text="DEVOLVIDAS AO DIST." Style="{StaticResource SectionTitleStyle}"/>
-                    <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}">
-                        <Run Text="{Binding Painel.Devolvidas, Mode=OneWay}"/>
-                        <Run Text=" · R$ "/>
-                        <Run Text="{Binding Painel.ValorDevolvido, Mode=OneWay, StringFormat=N2}"/>
+                    <TextBlock FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextPrimary}">
+                        <Run Text="{Binding Painel.Devolvidas, Mode=OneWay}"/><Run Text=" · R$ "/><Run Text="{Binding Painel.ValorDevolvido, Mode=OneWay, StringFormat=N2}"/>
                     </TextBlock>
                     <TextBlock Style="{StaticResource PageSubtitleStyle}" FontSize="11" Margin="0,4,0,0">
-                        <Run Text="{Binding Painel.PerdeuPrazo, Mode=OneWay}"/>
-                        <Run Text=" perderam o prazo"/>
+                        <Run Text="{Binding Painel.PerdeuPrazo, Mode=OneWay}"/><Run Text=" perderam o prazo"/>
                     </TextBlock>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource SurfaceCardStyle}" Padding="10,8" Margin="0,0,6,0">
+            <Border Style="{StaticResource SurfaceCardStyle}" Padding="10,8" Margin="0,0,6,6">
                 <StackPanel>
                     <TextBlock Text="ABSORVIDAS" Style="{StaticResource SectionTitleStyle}"/>
-                    <TextBlock FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextPrimary}">
-                        <Run Text="{Binding Painel.Absorvidas, Mode=OneWay}"/>
-                        <Run Text=" · R$ "/>
-                        <Run Text="{Binding Painel.ValorAbsorvido, Mode=OneWay, StringFormat=N2}"/>
+                    <TextBlock FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextPrimary}">
+                        <Run Text="{Binding Painel.Absorvidas, Mode=OneWay}"/><Run Text=" · R$ "/><Run Text="{Binding Painel.ValorAbsorvido, Mode=OneWay, StringFormat=N2}"/>
                     </TextBlock>
                     <TextBlock Text="Dist. absorveu (sem devolução)"
                                Style="{StaticResource PageSubtitleStyle}"
@@ -156,7 +150,7 @@
                                TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
-            <Border Style="{StaticResource SurfaceCardStyle}" Padding="10,8">
+            <Border Style="{StaticResource SurfaceCardStyle}" Padding="10,8" Margin="0,0,6,6">
                 <StackPanel>
                     <TextBlock Text="ANDAMENTO (PENDENTE)" Style="{StaticResource SectionTitleStyle}"/>
                     <TextBlock Text="{Binding TextoPorAndamento}"
@@ -187,8 +181,9 @@
                            Margin="0,4,4,0"/>
                 <DatePicker SelectedDate="{Binding DataInicio, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                             Language="pt-BR"
-                            Width="116"
-                            Height="28"
+                            Width="128"
+                            Height="30"
+                            MinHeight="30"
                             VerticalAlignment="Center"
                             Margin="0,4,8,0"
                             infra:CalendarRange.Start="{Binding DataInicio}"
@@ -200,8 +195,9 @@
                            Margin="0,4,4,0"/>
                 <DatePicker SelectedDate="{Binding DataFim, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                             Language="pt-BR"
-                            Width="116"
-                            Height="28"
+                            Width="128"
+                            Height="30"
+                            MinHeight="30"
                             VerticalAlignment="Center"
                             Margin="0,4,8,0"
                             infra:CalendarRange.Start="{Binding DataInicio}"
@@ -213,15 +209,16 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="10"/>
-                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="0.45*" MaxWidth="190"/>
                 <ColumnDefinition Width="10"/>
-                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="0.45*" MaxWidth="190"/>
             </Grid.ColumnDefinitions>
 
             <TextBox Grid.Column="0"
                      Text="{Binding FiltroTexto, UpdateSourceTrigger=PropertyChanged}"
                      Style="{StaticResource ModernTextBoxStyle}"
                      Padding="10,6"
+                     Tag="Buscar por nota, loja ou distribuidora"
                      FontSize="12"/>
 
             <ComboBox Grid.Column="2"
@@ -273,8 +270,8 @@
                     </Style>
                 </DataGrid.RowStyle>
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Status" Binding="{Binding StatusRotulo}" Width="110"/>
-                    <DataGridTextColumn Header="Andamento" Binding="{Binding AndamentoRotulo}" Width="130">
+                    <DataGridTextColumn Header="Status" Binding="{Binding StatusRotulo}" Width="120"/>
+                    <DataGridTextColumn Header="Andamento" Binding="{Binding AndamentoRotulo}" Width="150">
                         <DataGridTextColumn.CellStyle>
                             <Style TargetType="DataGridCell">
                                 <Setter Property="Background" Value="#ffff00"/>
@@ -287,7 +284,7 @@
                                             <Border Background="{TemplateBinding Background}"
                                                     BorderBrush="{TemplateBinding BorderBrush}"
                                                     BorderThickness="{TemplateBinding BorderThickness}"
-                                                    Padding="6,0">
+                                                    Padding="8,0">
                                                 <ContentPresenter VerticalAlignment="Center"/>
                                             </Border>
                                         </ControlTemplate>
@@ -314,20 +311,20 @@
                             </Style>
                         </DataGridTextColumn.CellStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Loja" Binding="{Binding ApelidoLoja}" Width="100"/>
-                    <DataGridTextColumn Header="Nota" Binding="{Binding NumNota}" Width="85">
+                    <DataGridTextColumn Header="Loja" Binding="{Binding ApelidoLoja}" Width="120"/>
+                    <DataGridTextColumn Header="Nota" Binding="{Binding NumNota}" Width="92">
                         <DataGridTextColumn.ElementStyle>
                             <Style TargetType="TextBlock">
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                             </Style>
                         </DataGridTextColumn.ElementStyle>
                     </DataGridTextColumn>
-                    <DataGridTextColumn Header="Distribuidora" Binding="{Binding NomeForn}" Width="*" MinWidth="120"/>
+                    <DataGridTextColumn Header="Distribuidora" Binding="{Binding NomeForn, Converter={StaticResource TextoExibicaoConverter}}" Width="*" MinWidth="150"/>
                     <DataGridTextColumn Header="VSM" Binding="{Binding SituacaoVsmRotulo}" Width="110"/>
-                    <DataGridTextColumn Header="Emissao" Binding="{Binding DataEmissao}" Width="95"/>
+                    <DataGridTextColumn Header="Emissão" Binding="{Binding DataEmissao}" Width="95"/>
                     <DataGridTextColumn Header="Limite" Binding="{Binding DataLimiteTexto}" Width="95"/>
                     <DataGridTextColumn Header="Prazo" Binding="{Binding SituacaoPrazo}" Width="150"/>
-                    <DataGridTextColumn Header="Valor" Binding="{Binding ValorNota, StringFormat=N2}" Width="85"/>
+                    <DataGridTextColumn Header="Valor" Binding="{Binding ValorNota, StringFormat=N2}" Width="96"/>
                     <DataGridTextColumn Header="Marcada" Binding="{Binding DataMarcada}" Width="95"/>
                 </DataGrid.Columns>
             </DataGrid>
@@ -362,14 +359,7 @@
                            FontSize="12"
                            Margin="0,0,0,6"
                            TextWrapping="Wrap">
-                    <Run Text="{Binding Selecionada.NomeForn, Mode=OneWay, TargetNullValue='Selecione uma nota na lista'}"/>
-                    <Run Text=" · "/>
-                    <Run Text="Nota "/>
-                    <Run Text="{Binding Selecionada.NumNota, Mode=OneWay}"/>
-                    <Run Text=" · "/>
-                    <Run Text="{Binding Selecionada.ApelidoLoja, Mode=OneWay}"/>
-                    <Run Text=" · "/>
-                    <Run Text="{Binding Selecionada.SituacaoPrazo, Mode=OneWay}"/>
+                    <Run Text="{Binding Selecionada.NomeForn, Mode=OneWay, Converter={StaticResource TextoExibicaoConverter}, TargetNullValue='Selecione uma nota na lista'}"/><Run Text=" · "/><Run Text="Nota "/><Run Text="{Binding Selecionada.NumNota, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Selecionada.ApelidoLoja, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Selecionada.SituacaoPrazo, Mode=OneWay}"/>
                 </TextBlock>
 
                 <TextBlock Grid.Row="1"
@@ -413,7 +403,8 @@
                              Style="{StaticResource ModernTextBoxStyle}"
                              Padding="10,6"
                              AcceptsReturn="False"
-                             ToolTip="Novo recado (nao apaga o historico)"/>
+                             Tag="Novo recado"
+                             ToolTip="Novo recado (não apaga o histórico)"/>
                 </DockPanel>
 
                 <WrapPanel Grid.Row="4">
@@ -422,39 +413,41 @@
                             Style="{StaticResource SecondaryButtonStyle}"
                             Padding="12,5"
                             FontSize="12"
-                            Margin="0,0,6,0"/>
+                            Margin="0,2,6,2"/>
                     <Button Content="Ver / confirmar itens"
                             Command="{Binding AbrirItensCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Padding="12,5"
                             FontSize="12"
-                            Margin="0,0,6,0"/>
+                            Margin="0,2,6,2"/>
                     <Button Content="Devolvida ao dist."
                             Command="{Binding MarcarDevolvidaCommand}"
                             Style="{StaticResource PrimaryButtonStyle}"
                             Padding="12,5"
                             FontSize="12"
-                            Margin="0,0,6,0"/>
+                            Margin="0,2,6,2"/>
                     <Button Content="Absorvido"
                             Command="{Binding MarcarAbsorvidoCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Padding="12,5"
                             FontSize="12"
-                            Margin="0,0,6,0"/>
+                            Margin="0,2,6,2"/>
                     <Button Content="Perdeu o prazo"
                             Command="{Binding MarcarPerdeuPrazoCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Padding="12,5"
                             FontSize="12"
-                            Margin="0,0,6,0"/>
+                            Margin="0,2,6,2"/>
                     <Button Content="Excluir da fila"
                             Command="{Binding ExcluirDaFilaCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Padding="12,5"
                             FontSize="12"
+                            Margin="0,2,0,2"
                             ToolTip="Tira a nota da fila (pendente ou concluída). Não altera o status na conferência."/>
                 </WrapPanel>
             </Grid>
         </Border>
     </Grid>
+    </infra:PaginaRolavel>
 </UserControl>

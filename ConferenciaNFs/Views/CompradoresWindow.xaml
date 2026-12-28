@@ -7,8 +7,8 @@
         Title="Compradores"
         Height="800"
         Width="1440"
-        MinHeight="560"
-        MinWidth="1100"
+        MinHeight="420"
+        MinWidth="640"
         Icon="pack://application:,,,/Assets/app.ico"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Brush.Background}"
@@ -23,7 +23,7 @@
         <Style x:Key="CompradoresCellStyle" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
             <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
             <Setter Property="BorderThickness" Value="0,0,1,0"/>
-            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Padding" Value="4,0"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         <Style x:Key="RotuloFiltroStyle" TargetType="TextBlock" BasedOn="{StaticResource SectionTitleStyle}">
@@ -77,13 +77,21 @@
         </Style>
     </Window.Resources>
 
+    <infra:PaginaRolavel>
     <Grid Margin="16,12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="*" MinHeight="520"/>
         </Grid.RowDefinitions>
 
         <DockPanel Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <controls:ThemeToggle Margin="0,0,6,0"/>
+                <controls:PinWindowToggle Margin="0,0,6,0"/>
+                <Button Content="Fechar" Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" FontSize="12" Click="Fechar_Click"/>
+            </StackPanel>
+            <WrapPanel>
+            <DockPanel Margin="0,0,0,6">
             <Border Width="36" Height="36" CornerRadius="8" Padding="4" Margin="0,0,10,0"
                     Background="{DynamicResource Brush.Brand}" VerticalAlignment="Center">
                 <Image Source="pack://application:,,,/Assets/logo-mark.png" Stretch="Uniform"
@@ -94,11 +102,7 @@
                 <TextBlock Text="Pedidos e sugestões de compra do VSM (somente leitura)"
                            Style="{StaticResource PageSubtitleStyle}" FontSize="12" Margin="0,2,0,0"/>
             </StackPanel>
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                <controls:ThemeToggle Margin="0,0,6,0"/>
-                <controls:PinWindowToggle Margin="0,0,6,0"/>
-                <Button Content="Fechar" Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" FontSize="12" Click="Fechar_Click"/>
-            </StackPanel>
+            </DockPanel>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Content="Pedidos" Command="{Binding MostrarPedidosCommand}" Margin="0,0,6,0">
                     <Button.Style>
@@ -125,6 +129,7 @@
                     </Button.Style>
                 </Button>
             </StackPanel>
+            </WrapPanel>
         </DockPanel>
 
         <DockPanel Grid.Row="1" Visibility="{Binding AbaPedidos, Converter={StaticResource BoolToVisibilityConverter}}">
@@ -156,17 +161,17 @@
                     <Button Content="Buscar" Command="{Binding BuscarPedidosCommand}" Style="{StaticResource PrimaryButtonStyle}" VerticalAlignment="Bottom" Margin="0,0,0,8"/>
             </WrapPanel>
 
-            <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Quadros}" Margin="-5,2,-5,12" Focusable="False">
+            <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Quadros}" Margin="-5,2,-5,6" Focusable="False">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <UniformGrid Rows="1"/>
+                        <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ColumnsFromWidthConverter}, ConverterParameter='150;5'}"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Button Command="{Binding DataContext.FiltrarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 CommandParameter="{Binding}"
-                                Margin="5,0" Cursor="Hand"
+                                Margin="5,0,5,6" Cursor="Hand"
                                 FocusVisualStyle="{StaticResource AppFocusVisual}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
@@ -202,7 +207,12 @@
             <TextBlock DockPanel.Dock="Bottom" Text="{Binding MensagemPedidos}" Margin="0,10,0,0" FontSize="12"
                        TextWrapping="Wrap" Foreground="{DynamicResource Brush.TextSecondary}"/>
 
-            <Border DockPanel.Dock="Right" Width="292" Margin="12,0,0,0" Padding="16,14" Style="{StaticResource SurfaceCardStyle}">
+            <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="0.45*" MinWidth="210" MaxWidth="304"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="1" Margin="12,0,0,0" Padding="16,14" Style="{StaticResource SurfaceCardStyle}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
                         <TextBlock Text="{Binding CasoSelecionado.Produto, FallbackValue='História do produto'}" FontSize="15" FontWeight="SemiBold"
@@ -273,7 +283,7 @@
                       CanUserResizeRows="False" CanUserReorderColumns="False" CanUserSortColumns="False"
                       HeadersVisibility="Column" RowHeaderWidth="0">
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="Loja" Width="84">
+                        <DataGridTemplateColumn Header="Loja" Width="104">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center">
@@ -292,7 +302,7 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Pedida" Width="56">
+                        <DataGridTemplateColumn Header="Pedida" Width="60">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center">
@@ -319,7 +329,7 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn x:Name="ColUltimo" Header="Última recusa" Width="92">
+                        <DataGridTemplateColumn x:Name="ColUltimo" Header="Última recusa" Width="100">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center">
@@ -338,7 +348,7 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Estoque" Width="84">
+                        <DataGridTemplateColumn Header="Estoque" Width="88">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center">
@@ -357,7 +367,7 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="Valor" Width="84">
+                        <DataGridTemplateColumn Header="Valor" Width="96">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center">
@@ -379,6 +389,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
+            </Grid>
         </DockPanel>
 
         <DockPanel Grid.Row="1" Visibility="{Binding AbaPedidos, Converter={StaticResource InverseBoolToVisibilityConverter}}">
@@ -531,4 +542,5 @@
             </Border>
         </DockPanel>
     </Grid>
+    </infra:PaginaRolavel>
 </Window>

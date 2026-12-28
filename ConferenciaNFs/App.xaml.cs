@@ -5,6 +5,11 @@ namespace ConferenciaNFs;
 
 public partial class App : Application
 {
+    public App()
+    {
+        JanelaResponsiva.Registrar();
+    }
+
     private void Application_Startup(object sender, StartupEventArgs e)
     {
         if (ModoTeste.Ativo)

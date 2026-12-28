@@ -1,17 +1,19 @@
 <Window x:Class="ConferenciaNFs.Views.GerenciarDistribuidorasWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:infra="clr-namespace:ConferenciaNFs.Infrastructure"
         xmlns:controls="clr-namespace:ConferenciaNFs.Controls"
         Title="Gerenciar distribuidoras"
         Height="720"
         Width="1040"
-        MinHeight="520"
-        MinWidth="760"
+        MinHeight="420"
+        MinWidth="600"
         Icon="pack://application:,,,/Assets/app.ico"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Brush.Background}"
         FontFamily="{StaticResource Font.Primary}">
 
+    <infra:PaginaRolavel>
     <Grid Margin="22,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -83,16 +85,16 @@
                       CanUserResizeRows="False"
                       HeadersVisibility="Column"
                       VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled">
+                      HorizontalScrollBarVisibility="Auto">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Distribuidora"
-                                        Binding="{Binding NomeForn}"
+                                        Binding="{Binding NomeForn, Converter={StaticResource TextoExibicaoConverter}}"
                                         Width="*"
                                         MinWidth="180"/>
                     <DataGridTextColumn Header="CNPJ"
                                         Binding="{Binding CnpjForn}"
                                         Width="160"/>
-                    <DataGridTextColumn Header="Situacao do prazo"
+                    <DataGridTextColumn Header="Situação do prazo"
                                         Binding="{Binding SituacaoPrazo}"
                                         Width="180"/>
                     <DataGridTemplateColumn Header="Rastrear" Width="90">
@@ -128,7 +130,7 @@
                     <TextBlock Text="EDITAR SELECIONADA"
                                Style="{StaticResource SectionTitleStyle}"
                                Margin="0,0,0,8"/>
-                    <TextBlock Text="{Binding Selecionada.NomeForn}"
+                    <TextBlock Text="{Binding Selecionada.NomeForn, Converter={StaticResource TextoExibicaoConverter}}"
                                FontWeight="SemiBold"
                                FontSize="14"
                                Foreground="{DynamicResource Brush.TextPrimary}"
@@ -137,14 +139,14 @@
                     <TextBlock Text="{Binding Selecionada.CnpjForn}"
                                Style="{StaticResource PageSubtitleStyle}"
                                Margin="0,0,0,8"/>
-                    <TextBlock Text="Novas distribuidoras entram automaticamente na importacao do CSV, sem rastreio e sem prazo. CNPJs diferentes sao cadastros distintos."
+                    <TextBlock Text="Novas distribuidoras entram automaticamente na importação do CSV, sem rastreio e sem prazo. CNPJs diferentes são cadastros distintos."
                                Style="{StaticResource PageSubtitleStyle}"
                                FontSize="11"
                                TextWrapping="Wrap"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="Prazo de devolucao (dias)"
+                    <TextBlock Text="Prazo de devolução (dias)"
                                Style="{StaticResource PageSubtitleStyle}"
                                Margin="0,0,0,4"/>
                     <TextBox Text="{Binding EditarPrazoTexto, UpdateSourceTrigger=PropertyChanged}"
@@ -153,7 +155,7 @@
                     <CheckBox Content="Rastrear prazo desta distribuidora"
                               IsChecked="{Binding EditarRastrearPrazo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                               Margin="0,0,0,12"/>
-                    <Button Content="Salvar edicao"
+                    <Button Content="Salvar edição"
                             Command="{Binding SalvarEdicaoCommand}"
                             Style="{StaticResource PrimaryButtonStyle}"
                             HorizontalAlignment="Left"/>
@@ -173,4 +175,5 @@
             </WrapPanel>
         </DockPanel>
     </Grid>
+    </infra:PaginaRolavel>
 </Window>

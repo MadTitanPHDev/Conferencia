@@ -17,8 +17,6 @@ public partial class DetalheNotaWindow : Window
         NotaFiscalRepository? repository = null)
     {
         InitializeComponent();
-        // Em tela menor que a janela, ocupa a largura disponivel.
-        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
         DataContext = new DetalheNotaViewModel(reader, nota, repository);
         Title = ((DetalheNotaViewModel)DataContext).TituloNota;
         WindowPinService.Instance.RegistrarJanela(this);

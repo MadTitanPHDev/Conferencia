@@ -8,8 +8,8 @@
         Title="Conferência de Notas Fiscais"
         Height="820"
         Width="1280"
-        MinHeight="560"
-        MinWidth="760"
+        MinHeight="420"
+        MinWidth="640"
         Icon="pack://application:,,,/Assets/app.ico"
         Background="{DynamicResource Brush.Background}"
         FontFamily="{StaticResource Font.Primary}"
@@ -21,8 +21,10 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Column="0"
-                Width="188"
+        <!-- Em janela estreita o menu lateral sai e o botao ☰ abre o mesmo menu por cima. -->
+        <Grid Grid.Column="0"
+              Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource WidthThresholdToVisibilityConverter}, ConverterParameter=860}">
+        <Border Width="188"
                 Background="{DynamicResource Brush.Sidebar}"
                 BorderBrush="{DynamicResource Brush.Border}"
                 BorderThickness="0,0,1,0"
@@ -35,7 +37,8 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                    <Border Background="{DynamicResource Brush.Brand}"
+                    <!-- A marca tem letras azul-escuras: precisa de fundo claro nos dois temas. -->
+                    <Border Background="#F9FAFC"
                             CornerRadius="10"
                             Padding="8,8"
                             Margin="0,0,0,8">
@@ -74,7 +77,7 @@
                                 Command="{Binding PendenciasCompraCommand}"
                                 Style="{StaticResource SidebarNavButtonStyle}"
                                 Margin="0,0,0,2"
-                                ToolTip="Notas amarelas enviadas a uma pessoa. O amarelo só da conferencia nao entra aqui."/>
+                                ToolTip="Notas amarelas enviadas a uma pessoa. O amarelo só da conferência não entra aqui."/>
                         <Button Content="Pesquisar nota"
                                 Command="{Binding PesquisarNotaCommand}"
                                 Style="{StaticResource SidebarNavButtonStyle}"
@@ -87,12 +90,12 @@
                                 Command="{Binding ConsultaCmedCommand}"
                                 Style="{StaticResource SidebarNavButtonStyle}"
                                 Margin="0,0,0,2"
-                                ToolTip="Consulta o preco de fabrica, o PMC e se o medicamento e controlado."/>
+                                ToolTip="Consulta o preço de fábrica, o PMC e se o medicamento é controlado."/>
                         <Button Content="Alerta de itens"
                                 Command="{Binding AlertasItemCommand}"
                                 Style="{StaticResource SidebarNavButtonStyle}"
                                 Margin="0,0,0,2"
-                                ToolTip="Cadastra codigos de barras. A importacao do VSM avisa a nota em que eles chegarem."/>
+                                ToolTip="Cadastra códigos de barras. A importação do VSM avisa a nota em que eles chegarem."/>
                         <Button Content="Compradores"
                                 Command="{Binding CompradoresCommand}"
                                 Style="{StaticResource SidebarNavButtonStyle}"
@@ -115,7 +118,7 @@
                                 Command="{Binding ImportarDistribuidorasCommand}"
                                 Style="{StaticResource SidebarNavButtonStyle}"
                                 Margin="0,0,0,2"
-                                ToolTip="Planilha com CNPJ e Fornecedor. Preenche nome vazio e mantem Predileta."/>
+                                ToolTip="Planilha com CNPJ e Fornecedor. Preenche nome vazio e mantém Predileta."/>
                         <Button Content="Tabelas de preço"
                                 Command="{Binding GerenciarPrecosCommand}"
                                 Style="{StaticResource SidebarNavButtonStyle}"
@@ -138,6 +141,7 @@
                            Text="O intervalo De/Até traz as notas do VSM. O CSV fica como reserva."/>
             </Grid>
         </Border>
+        </Grid>
 
         <Grid Grid.Column="1">
             <Grid x:Name="PainelLojas"
@@ -164,11 +168,24 @@
                 <controls:LegendaOlsBar Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,8"/>
 
                 <StackPanel Grid.Row="1" Grid.ColumnSpan="3">
-                    <TextBlock Text="{Binding TituloPagina}"
-                               Style="{StaticResource PageTitleStyle}"
-                               FontSize="16"
-                               TextWrapping="NoWrap"
-                               TextTrimming="CharacterEllipsis"/>
+                    <DockPanel>
+                        <Button Content="☰"
+                                Style="{StaticResource BackArrowButtonStyle}"
+                                FontSize="15"
+                                Width="28"
+                                Height="28"
+                                Padding="0"
+                                Margin="0,0,6,0"
+                                Click="ToggleMenuFlutuante_Click"
+                                ToolTip="Menu"
+                                Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource WidthThresholdToInverseVisibilityConverter}, ConverterParameter=860}"/>
+                        <TextBlock Text="{Binding TituloPagina}"
+                                   Style="{StaticResource PageTitleStyle}"
+                                   FontSize="16"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="NoWrap"
+                                   TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
                     <TextBlock Text="{Binding ResumoPagina}"
                                Style="{StaticResource PageSubtitleStyle}"
                                Margin="0,2,0,0"
@@ -192,8 +209,9 @@
                                    Margin="0,4,4,0"/>
                         <DatePicker SelectedDate="{Binding DataInicio, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                     Language="pt-BR"
-                                    Width="116"
-                                    Height="28"
+                                    Width="128"
+                                    Height="30"
+                                    MinHeight="30"
                                     VerticalAlignment="Center"
                                     Margin="0,4,8,0"
                                     infra:CalendarRange.Start="{Binding DataInicio}"
@@ -204,8 +222,9 @@
                                    Margin="0,4,4,0"/>
                         <DatePicker SelectedDate="{Binding DataFim, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                     Language="pt-BR"
-                                    Width="116"
-                                    Height="28"
+                                    Width="128"
+                                    Height="30"
+                                    MinHeight="30"
                                     VerticalAlignment="Center"
                                     Margin="0,4,8,0"
                                     infra:CalendarRange.Start="{Binding DataInicio}"
@@ -217,7 +236,7 @@
                                 MinHeight="28"
                                 FontSize="12"
                                 Margin="0,4,6,0"
-                                ToolTip="De e Ate no dia anterior."/>
+                                ToolTip="De e Até no dia anterior."/>
                         <Button Content="Desde sábado"
                                 Command="{Binding PresetDesdeSabadoCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
@@ -225,7 +244,7 @@
                                 MinHeight="28"
                                 FontSize="12"
                                 Margin="0,4,6,0"
-                                ToolTip="Do ultimo sabado ate hoje. Cobre a segunda-feira e a volta de feriado."/>
+                                ToolTip="Do último sábado até hoje. Cobre a segunda-feira e a volta de feriado."/>
                         <Button Content="Hoje"
                                 Command="{Binding PresetHojeCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
@@ -233,7 +252,7 @@
                                 MinHeight="28"
                                 FontSize="12"
                                 Margin="0,4,8,0"
-                                ToolTip="De e Ate na data de hoje."/>
+                                ToolTip="De e Até na data de hoje."/>
                         <controls:ThemeToggle Margin="0,4,6,0" VerticalAlignment="Center">
                             <controls:ThemeToggle.LayoutTransform>
                                 <ScaleTransform ScaleX="0.78" ScaleY="0.78"/>
@@ -252,7 +271,7 @@
                                 FontSize="12"
                                 Margin="0,4,6,0"
                                 Visibility="{Binding MostrarBotaoSincronizarVsm, Converter={StaticResource BoolToVisibilityConverter}}"
-                                ToolTip="Busca as notas de cada dia do intervalo no VSM e grava no banco da conferencia."/>
+                                ToolTip="Busca as notas de cada dia do intervalo no VSM e grava no banco da conferência."/>
                         <Button Content="Importar CSV"
                                 Command="{Binding ImportarCsvCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
@@ -260,7 +279,7 @@
                                 MinHeight="28"
                                 FontSize="12"
                                 Margin="0,4,6,0"
-                                ToolTip="Alternativa se o VSM nao estiver disponivel. As linhas vao para a data final do intervalo."/>
+                                ToolTip="Alternativa se o VSM não estiver disponível. As linhas vão para a data final do intervalo."/>
                         <Button Content="Exportar"
                                 Command="{Binding ExportarTodasCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
@@ -322,7 +341,7 @@
                         <ItemsControl ItemsSource="{Binding Lojas}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ColumnsFromWidthConverter}}"/>
+                                    <UniformGrid Columns="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ColumnsFromWidthConverter}, ConverterParameter='215;6'}"/>
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
 
@@ -419,7 +438,7 @@
                                                             VerticalAlignment="Top"
                                                             Visibility="{Binding TemPendencias, Converter={StaticResource InverseBoolToVisibilityConverter}}">
                                                         <TextBlock Text="OK"
-                                                                   Foreground="{DynamicResource Brush.OnAccent}"
+                                                                   Foreground="{DynamicResource Brush.TextPrimary}"
                                                                    FontWeight="Bold"
                                                                    FontSize="12"
                                                                    HorizontalAlignment="Center"/>
@@ -561,7 +580,7 @@
                        Foreground="{DynamicResource Brush.TextSecondary}"
                        TextWrapping="Wrap"
                        Visibility="{Binding MostrarPainelHoje, Converter={StaticResource BoolToVisibilityConverter}}"
-                       Text="Todas as lojas do dia ficam disponiveis. O numero vermelho indica notas em branco ou amarelo."/>
+                       Text="Todas as lojas do dia ficam disponíveis. O número vermelho indica notas em branco ou amarelo."/>
             </Grid>
 
             <Grid Visibility="{Binding MostrarPainelHoje, Converter={StaticResource InverseBoolToVisibilityConverter}}">
@@ -646,8 +665,8 @@
                                   SelectedItem="{Binding PessoaNestePc}"
                                   DisplayMemberPath="Nome"
                                   Margin="0,0,0,8"
-                                  ToolTip="Nome gravado nas divergencias enviadas por este computador. A lista da conferencia continua mostrando todas."/>
-                        <TextBlock Text="A conferencia ve todas as pendencias. O comprador ve este nome como quem enviou."
+                                  ToolTip="Nome gravado nas divergências enviadas por este computador. A lista da conferência continua mostrando todas."/>
+                        <TextBlock Text="A conferência vê todas as pendências. O comprador vê este nome como quem enviou."
                                    FontSize="11"
                                    Foreground="{DynamicResource Brush.TextSecondary}"
                                    TextWrapping="Wrap"
@@ -694,7 +713,7 @@
                                   IsChecked="{Binding HerancaStatusImportacao, Mode=TwoWay}"
                                   FontSize="12"
                                   Margin="0,0,0,12"
-                                  ToolTip="Novas notas herdam status so se a mesma NF ja foi conferida em outro dia. Sem conferencia anterior, permanece em branco ate o operador marcar."/>
+                                  ToolTip="Novas notas herdam status só se a mesma NF já foi conferida em outro dia. Sem conferência anterior, permanece em branco até o operador marcar."/>
                         <Button Content="Recalcular herdados do dia"
                                 Command="{Binding RecalcularHerancaDiaCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
@@ -702,7 +721,7 @@
                                 FontSize="12"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,0,0,20"
-                                ToolTip="Aplica heranca no dia selecionado: historico da mesma NF e notas em branco emitidas antes do ultimo dia ja conferido."/>
+                                ToolTip="Aplica herança no dia selecionado: histórico da mesma NF e notas em branco emitidas antes do último dia já conferido."/>
 
                         <TextBlock Text="Migração"
                                    FontWeight="SemiBold"
@@ -716,9 +735,9 @@
                                 FontSize="12"
                                 HorizontalAlignment="Stretch"
                                 Margin="0,0,0,20"
-                                ToolTip="Copia database.db antigo para o PostgreSQL (uso unico)"/>
+                                ToolTip="Copia database.db antigo para o PostgreSQL (uso único)"/>
 
-                        <TextBlock Text="Atualizacao"
+                        <TextBlock Text="Atualização"
                                    FontWeight="SemiBold"
                                    FontSize="12"
                                    Foreground="{DynamicResource Brush.TextPrimary}"
@@ -736,7 +755,7 @@
                                 Padding="12,8"
                                 FontSize="12"
                                 HorizontalAlignment="Stretch"
-                                ToolTip="Consulta o GitHub e oferece baixar se houver versao nova."/>
+                                ToolTip="Consulta o GitHub e oferece baixar se houver versão nova."/>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
@@ -766,6 +785,7 @@
                                 Content="✕"
                                 Style="{StaticResource BackArrowButtonStyle}"
                                 FontSize="14"
+                                Foreground="{DynamicResource Brush.SidebarText}"
                                 Click="FecharMenuFlutuante_Click"
                                 ToolTip="Fechar menu"/>
                         <TextBlock Text="MENU"
@@ -811,13 +831,13 @@
                             Click="FecharMenuFlutuante_Click"
                             Style="{StaticResource SidebarNavButtonStyle}"
                             Margin="0,0,0,4"
-                            ToolTip="Consulta o preco de fabrica, o PMC e se o medicamento e controlado."/>
+                            ToolTip="Consulta o preço de fábrica, o PMC e se o medicamento é controlado."/>
                     <Button Content="  Alerta de itens"
                             Command="{Binding AlertasItemCommand}"
                             Click="FecharMenuFlutuante_Click"
                             Style="{StaticResource SidebarNavButtonStyle}"
                             Margin="0,0,0,4"
-                            ToolTip="Cadastra codigos de barras. A importacao do VSM avisa a nota em que eles chegarem."/>
+                            ToolTip="Cadastra códigos de barras. A importação do VSM avisa a nota em que eles chegarem."/>
                     <Button Content="  Compradores"
                             Command="{Binding CompradoresCommand}"
                             Click="FecharMenuFlutuante_Click"
@@ -843,7 +863,7 @@
                             Click="FecharMenuFlutuante_Click"
                             Style="{StaticResource SidebarNavButtonStyle}"
                             Margin="0,0,0,4"
-                            ToolTip="Planilha com CNPJ e Fornecedor. Preenche nome vazio e mantem Predileta."/>
+                            ToolTip="Planilha com CNPJ e Fornecedor. Preenche nome vazio e mantém Predileta."/>
                     <Button Content="  Tabelas de preço"
                             Command="{Binding GerenciarPrecosCommand}"
                             Click="FecharMenuFlutuante_Click"
@@ -853,9 +873,15 @@
                             Command="{Binding GerenciarMotivosCommand}"
                             Click="FecharMenuFlutuante_Click"
                             Style="{StaticResource SidebarNavButtonStyle}"
+                            Margin="0,0,0,4"/>
+                    <Button Content="  Pessoas"
+                            Command="{Binding GerenciarPessoasCommand}"
+                            Click="FecharMenuFlutuante_Click"
+                            Style="{StaticResource SidebarNavButtonStyle}"
                             Margin="0,0,0,12"/>
                     <TextBlock Text="FERRAMENTAS"
                                Style="{StaticResource SectionTitleStyle}"
+                               Foreground="{DynamicResource Brush.Accent}"
                                Margin="6,0,0,8"/>
                     <TextBlock Text="QUEM USA ESTE PC"
                                Style="{StaticResource SectionTitleStyle}"
@@ -865,12 +891,13 @@
                               SelectedItem="{Binding PessoaNestePc}"
                               DisplayMemberPath="Nome"
                               Margin="6,0,0,12"
-                              ToolTip="Nome gravado nas divergencias enviadas por este computador."/>
+                              ToolTip="Nome gravado nas divergências enviadas por este computador."/>
                     <controls:SyncVsmToggle Foreground="{DynamicResource Brush.SidebarText}"
                                             Margin="6,0,0,12"/>
                     <CheckBox Content="Herdar status na importação"
                               IsChecked="{Binding HerancaStatusImportacao, Mode=TwoWay}"
                               FontSize="12"
+                              Foreground="{DynamicResource Brush.SidebarText}"
                               Margin="6,0,0,10"/>
                     <Button Content="Recalcular herdados do dia"
                             Command="{Binding RecalcularHerancaDiaCommand}"

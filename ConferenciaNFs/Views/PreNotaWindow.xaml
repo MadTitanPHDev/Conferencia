@@ -1,21 +1,23 @@
 <Window x:Class="ConferenciaNFs.Views.PreNotaWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:infra="clr-namespace:ConferenciaNFs.Infrastructure"
         xmlns:controls="clr-namespace:ConferenciaNFs.Controls"
         Title="{Binding Titulo}"
         Height="640"
         Width="1180"
-        MinHeight="480"
-        MinWidth="900"
+        MinHeight="420"
+        MinWidth="640"
         Icon="pack://application:,,,/Assets/app.ico"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource Brush.Background}"
         FontFamily="{StaticResource Font.Primary}">
 
+    <infra:PaginaRolavel>
     <Grid Margin="16,12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="*" MinHeight="320"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
@@ -60,7 +62,7 @@
                            FontSize="13"
                            Cursor="Hand"
                            TextDecorations="Underline"
-                           Foreground="{DynamicResource Brush.Accent}"
+                           Foreground="{DynamicResource Brush.OutrasNotasFg}"
                            TextWrapping="Wrap"
                            ToolTip="Clique para copiar o link e colar na planilha."
                            MouseLeftButtonUp="LinkPrint_Click"
@@ -71,7 +73,7 @@
         <Grid Grid.Row="1" Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="0.45*" MinWidth="200" MaxWidth="280"/>
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0"
@@ -142,7 +144,7 @@
                     </Style>
                 </DataGrid.RowStyle>
                 <DataGrid.Columns>
-                    <DataGridTemplateColumn Width="72">
+                    <DataGridTemplateColumn Width="84" MinWidth="84">
                         <DataGridTemplateColumn.Header>
                             <Button Content="Todos"
                                     Command="{Binding DataContext.AlternarSelecaoTodosCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -160,15 +162,15 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="Cod" Binding="{Binding CodProd}" Width="70" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Cód." Binding="{Binding CodProd}" Width="70" IsReadOnly="True"/>
                     <DataGridTextColumn Header="EAN" Binding="{Binding BarrasEan}" Width="130" IsReadOnly="True"/>
                     <DataGridTextColumn Header="Produto" Binding="{Binding NomeProd}" Width="*" MinWidth="160" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="Qtd NF" Binding="{Binding QuantidadeNota, StringFormat=N3}" Width="70" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="Custo" Binding="{Binding CustoNota, StringFormat='R$ {0:N2}'}" Width="90" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="vs tabela" Binding="{Binding TextoVsTabela}" Width="220" MinWidth="140" IsReadOnly="True"/>
-                    <DataGridTextColumn Header="Motivo" Binding="{Binding Motivo}" Width="140" MinWidth="100" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Qtd NF" Binding="{Binding QuantidadeNota, StringFormat='#,##0.###'}" Width="70" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Custo" Binding="{Binding CustoNota, StringFormat='R$ {0:N2}'}" Width="102" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="vs tabela" Binding="{Binding TextoVsTabela}" Width="220" MinWidth="200" IsReadOnly="True"/>
+                    <DataGridTextColumn Header="Motivo" Binding="{Binding Motivo}" Width="140" MinWidth="130" IsReadOnly="True"/>
                     <DataGridTextColumn Header="Classe" Binding="{Binding Classe}" Width="100" IsReadOnly="True"/>
-                    <DataGridTemplateColumn Header="Qtd devolver" Width="100">
+                    <DataGridTemplateColumn Header="Qtd devolver" Width="110">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <TextBox Text="{Binding QuantidadeDevolver, UpdateSourceTrigger=PropertyChanged}"
@@ -187,6 +189,7 @@
                     Style="{StaticResource SurfaceCardStyle}"
                     Padding="14,12"
                     VerticalAlignment="Stretch">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,-10,0" Padding="0,0,10,0">
                 <StackPanel>
                     <TextBlock Text="Aplicar aos marcados"
                                Style="{StaticResource SectionTitleStyle}"
@@ -230,6 +233,7 @@
                                Foreground="{DynamicResource Brush.TextPrimary}"
                                TextWrapping="Wrap"/>
                 </StackPanel>
+                </ScrollViewer>
             </Border>
         </Grid>
 
@@ -248,4 +252,5 @@
             </WrapPanel>
         </DockPanel>
     </Grid>
+    </infra:PaginaRolavel>
 </Window>
