@@ -110,7 +110,7 @@ public sealed class GerenciarDistribuidorasViewModel : ViewModelBase
         {
             var lista = await _repository.ObterDistribuidorasAsync();
             _todas.Clear();
-            _todas.AddRange(lista);
+            _todas.AddRange(Distribuidora.SemNomePorUltimo(lista));
 
             AplicarFiltro();
 

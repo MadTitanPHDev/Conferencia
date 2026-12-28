@@ -25,6 +25,9 @@ public sealed class Distribuidora : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Cadastro que ainda so tem o CNPJ: vazio ou com numeros no lugar do nome.</summary>
+    public bool SemNome => !NomeForn.Any(char.IsLetter);
+
     public int? PrazoDevolucaoDias
     {
         get => _prazoDevolucaoDias;
@@ -73,6 +76,10 @@ public sealed class Distribuidora : INotifyPropertyChanged
             return $"{PrazoDevolucaoDias.Value} dias";
         }
     }
+
+    /// <summary>Mantem a ordem recebida e leva as sem nome para o fim.</summary>
+    public static IEnumerable<Distribuidora> SemNomePorUltimo(IEnumerable<Distribuidora> lista)
+        => lista.OrderBy(d => d.SemNome);
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
