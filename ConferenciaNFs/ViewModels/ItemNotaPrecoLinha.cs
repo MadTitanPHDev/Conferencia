@@ -29,6 +29,39 @@ public sealed class ItemNotaPrecoLinha : ViewModelBase
     public decimal QuantConferida => Item.QuantConferida;
     public decimal QuantDevol => Item.QuantDevol;
 
+    // Vazio enquanto o estoque nao foi lido, ou se a leitura falhou.
+    public string EstoqueTexto { get; private set; } = string.Empty;
+    public string EstoqueDataTexto { get; private set; } = string.Empty;
+    public string EstoqueMinTexto { get; private set; } = string.Empty;
+    public string EstoqueMaxTexto { get; private set; } = string.Empty;
+    public decimal? EstoqueValor { get; private set; }
+    public decimal? EstoqueMin { get; private set; }
+    public decimal? EstoqueMax { get; private set; }
+    public DateTime? EstoqueData { get; private set; }
+    public bool EstoqueNegativo => EstoqueValor < 0;
+    public bool EstoqueAntigo { get; private set; }
+    public bool EstoqueSemRegistro { get; private set; }
+
+    /// <summary>Saldo da ultima sugestao de compra antes da entrada; null = sem registro.</summary>
+    public void AplicarEstoque(EstoqueSugestaoVsm? saldo, DateTime entrada)
+    {
+        EstoqueSemRegistro = saldo is null;
+        EstoqueValor = saldo?.Estoque;
+        EstoqueMin = saldo?.Minimo;
+        EstoqueMax = saldo?.Maximo;
+        EstoqueData = saldo?.DataSugestao;
+        EstoqueAntigo = saldo is not null && EstoqueSugestao.EhAntigo(saldo.DataSugestao, entrada);
+        EstoqueTexto = saldo is null ? EstoqueSugestao.Traco : EstoqueSugestao.TextoQuantidade(saldo.Estoque);
+        EstoqueMinTexto = saldo is null ? EstoqueSugestao.Traco : EstoqueSugestao.TextoQuantidade(saldo.Minimo);
+        EstoqueMaxTexto = saldo is null ? EstoqueSugestao.Traco : EstoqueSugestao.TextoQuantidade(saldo.Maximo);
+        EstoqueDataTexto = saldo is null
+            ? EstoqueSugestao.SemRegistro
+            : EstoqueSugestao.TextoData(saldo.DataSugestao, entrada);
+
+        // Nome vazio avisa a tela que todas as propriedades mudaram.
+        OnPropertyChanged(string.Empty);
+    }
+
     public string EanParaCruzar
     {
         get

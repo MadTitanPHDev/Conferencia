@@ -4,7 +4,7 @@
         xmlns:controls="clr-namespace:ConferenciaNFs.Controls"
         Title="Itens da nota"
         Height="640"
-        Width="1080"
+        Width="1360"
         MinHeight="420"
         MinWidth="760"
         Icon="pack://application:,,,/Assets/app.ico"
@@ -32,6 +32,54 @@
             <Setter Property="TextAlignment" Value="Center"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <!-- As cores do estoque so valem sem "Buscar preço": ali a linha inteira ja muda de cor. -->
+        <Style x:Key="EstoqueLimiteStyle" TargetType="TextBlock" BasedOn="{StaticResource DetalheNotaCellTextoStyle}">
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding EstoqueSemRegistro}" Value="True"/>
+                        <Condition Binding="{Binding ComparacaoResultado}" Value="{x:Null}"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="EstoqueValorStyle" TargetType="TextBlock" BasedOn="{StaticResource EstoqueLimiteStyle}">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Style.Triggers>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding EstoqueAntigo}" Value="True"/>
+                        <Condition Binding="{Binding ComparacaoResultado}" Value="{x:Null}"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.TextSecondary}"/>
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding EstoqueNegativo}" Value="True"/>
+                        <Condition Binding="{Binding ComparacaoResultado}" Value="{x:Null}"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.DifAlerta}"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="EstoqueDataStyle" TargetType="TextBlock" BasedOn="{StaticResource EstoqueLimiteStyle}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EstoqueSemRegistro}" Value="True">
+                    <Setter Property="FontStyle" Value="Italic"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding EstoqueAntigo}" Value="True">
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding EstoqueAntigo}" Value="True"/>
+                        <Condition Binding="{Binding ComparacaoResultado}" Value="{x:Null}"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Foreground" Value="{DynamicResource Brush.EstoqueAntigo}"/>
+                </MultiDataTrigger>
+            </Style.Triggers>
         </Style>
     </Window.Resources>
 
@@ -209,6 +257,46 @@
                                         Width="80"
                                         MinWidth="70"
                                         ElementStyle="{StaticResource DetalheNotaCellTextoStyle}"/>
+                    <DataGridTextColumn Binding="{Binding EstoqueTexto, Mode=OneWay}"
+                                        SortMemberPath="EstoqueValor"
+                                        IsReadOnly="True"
+                                        Width="74"
+                                        MinWidth="60"
+                                        ElementStyle="{StaticResource EstoqueValorStyle}">
+                        <DataGridTextColumn.Header>
+                            <TextBlock Text="Estoque" ToolTip="Saldo da loja na última sugestão de compra antes da entrada da nota. Não é o saldo de agora."/>
+                        </DataGridTextColumn.Header>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Binding="{Binding EstoqueDataTexto, Mode=OneWay}"
+                                        SortMemberPath="EstoqueData"
+                                        IsReadOnly="True"
+                                        Width="124"
+                                        MinWidth="90"
+                                        ElementStyle="{StaticResource EstoqueDataStyle}">
+                        <DataGridTextColumn.Header>
+                            <TextBlock Text="Estoque em" ToolTip="Dia desse saldo. Mostra quantos dias tem quando passa de 7. Sem registro: nenhuma sugestão nos 30 dias antes da entrada."/>
+                        </DataGridTextColumn.Header>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Binding="{Binding EstoqueMinTexto, Mode=OneWay}"
+                                        SortMemberPath="EstoqueMin"
+                                        IsReadOnly="True"
+                                        Width="54"
+                                        MinWidth="44"
+                                        ElementStyle="{StaticResource EstoqueLimiteStyle}">
+                        <DataGridTextColumn.Header>
+                            <TextBlock Text="Mín." ToolTip="Estoque mínimo nessa mesma sugestão."/>
+                        </DataGridTextColumn.Header>
+                    </DataGridTextColumn>
+                    <DataGridTextColumn Binding="{Binding EstoqueMaxTexto, Mode=OneWay}"
+                                        SortMemberPath="EstoqueMax"
+                                        IsReadOnly="True"
+                                        Width="54"
+                                        MinWidth="44"
+                                        ElementStyle="{StaticResource EstoqueLimiteStyle}">
+                        <DataGridTextColumn.Header>
+                            <TextBlock Text="Máx." ToolTip="Estoque máximo nessa mesma sugestão."/>
+                        </DataGridTextColumn.Header>
+                    </DataGridTextColumn>
                     <DataGridTextColumn Header="Custo"
                                         Binding="{Binding CustoUnit, StringFormat='R$ {0:N2}'}"
                                         IsReadOnly="True"

@@ -34,7 +34,7 @@ public sealed class DetalheNotaViewModel : ViewModelBase
         CompararPrecosCommand = new AsyncRelayCommand(_ => CompararPrecosAsync(), _ => PodeCompararPrecos);
         AplicarCompradorCommand = new RelayCommand(_ => AplicarComprador());
         EnviarPendenciaCommand = new AsyncRelayCommand(_ => EnviarPendenciaAsync(), _ => PodeEnviarPendencia);
-        _ = CarregarItensAsync();
+        _ = CarregarAsync();
     }
 
     public ObservableCollection<ItemNotaPrecoLinha> Itens { get; }
@@ -259,6 +259,38 @@ public sealed class DetalheNotaViewModel : ViewModelBase
         finally
         {
             IsCarregando = false;
+        }
+    }
+
+    private async Task CarregarAsync()
+    {
+        await CarregarItensAsync();
+        await CarregarEstoqueAsync();
+    }
+
+    /// <summary>Roda depois dos itens: a lista aparece sem esperar o estoque.</summary>
+    private async Task CarregarEstoqueAsync()
+    {
+        var codCompra = _nota.CodCompra ?? 0;
+        if (_reader is null || codCompra <= 0 || Itens.Count == 0)
+            return;
+
+        try
+        {
+            var linhas = Itens.ToList();
+            var estoque = await _reader.ListarEstoqueDaNotaAsync(
+                codCompra,
+                linhas.Select(i => i.CodProd).ToList());
+            if (estoque is null)
+                return;
+
+            foreach (var linha in linhas)
+                linha.AplicarEstoque(estoque.PorProduto.GetValueOrDefault(linha.CodProd), estoque.Entrada);
+        }
+        catch
+        {
+            // O estoque e so informativo: sem ele, a conferencia segue normal.
+            MensagemStatus += " Estoque indisponivel agora.";
         }
     }
 

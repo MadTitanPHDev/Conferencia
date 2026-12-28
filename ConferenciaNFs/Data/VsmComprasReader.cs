@@ -180,6 +180,80 @@ public sealed class VsmComprasReader
     }
 
     /// <summary>
+    /// Saldo, minimo e maximo de cada produto da nota, da ultima sugestao de compra gerada
+    /// antes da entrada. Null quando a nota nao existe no VSM. Nao grava nada no ERP.
+    /// </summary>
+    public async Task<EstoqueDaNota?> ListarEstoqueDaNotaAsync(
+        int codCompra,
+        IReadOnlyCollection<int> produtos,
+        CancellationToken cancellationToken = default)
+    {
+        var codigos = produtos.Where(p => p > 0).Distinct().ToArray();
+        if (codCompra <= 0 || codigos.Length == 0)
+            return null;
+
+        await using var connection = CriarConexao();
+        await connection.OpenAsync(cancellationToken);
+
+        var compra = await connection.QueryFirstOrDefaultAsync<CompraEntradaConsulta>(new CommandDefinition(
+            """
+            SELECT CODLOJA AS CodLoja, DATACOMPRA AS DataCompra, HORACOMPRA AS HoraCompra
+            FROM compras
+            WHERE CODCOMPRA = @CodCompra
+            """,
+            new { CodCompra = codCompra },
+            commandTimeout: 30,
+            cancellationToken: cancellationToken));
+
+        if (compra is null)
+            return null;
+
+        var entrada = compra.DataCompra is DateTime data
+            ? data.Date + (compra.HoraCompra ?? TimeSpan.Zero)
+            : DateTime.Now;
+
+        // TIPO S = item calculado pelo VSM. Item incluido a mao entra depois da data da
+        // sugestao, entao a data do saldo dele nao seria confiavel.
+        var linhas = await connection.QueryAsync<EstoqueSugestaoVsm>(new CommandDefinition(
+            """
+            SELECT
+                si.CODPROD               AS CodProd,
+                s.DATASUGESTAO           AS DataSugestao,
+                si.IDSUGESTAOITEM        AS IdItem,
+                COALESCE(si.STOCK, 0)    AS Estoque,
+                COALESCE(si.QUANTMIN, 0) AS Minimo,
+                COALESCE(si.QUANTMAX, 0) AS Maximo
+            FROM sugestoes s
+            INNER JOIN sugestaoitens si
+                ON si.CODSUGESTAO = s.CODSUGESTAO
+               AND si.CODLOJA = s.CODLOJA
+            WHERE s.CODLOJA = @CodLoja
+              AND s.DATASUGESTAO >= @Inicio
+              AND s.DATASUGESTAO < @Entrada
+              AND si.CODPROD IN @Codigos
+              AND si.TIPO = 'S'
+            """,
+            new
+            {
+                compra.CodLoja,
+                Inicio = entrada.Date.AddDays(-EstoqueSugestao.DiasLimite),
+                Entrada = entrada,
+                Codigos = codigos
+            },
+            commandTimeout: 30,
+            cancellationToken: cancellationToken));
+
+        return new EstoqueDaNota(entrada, EstoqueSugestao.MaisRecentes(linhas, entrada));
+    }
+
+    private sealed class CompraEntradaConsulta
+    {
+        public int CodLoja { get; set; }
+        public DateTime? DataCompra { get; set; }
+        public TimeSpan? HoraCompra { get; set; }
+    }
+
+    /// <summary>
     /// Escolhe os pedidos da mesma loja, entre 7 dias antes da emissão e a entrada,
     /// que cobrem os produtos da nota. Atendido vazio usa a quantidade pedida.
     /// </summary>
