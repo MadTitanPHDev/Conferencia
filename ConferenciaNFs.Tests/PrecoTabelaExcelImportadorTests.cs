@@ -65,4 +65,15 @@ public class PrecoTabelaExcelImportadorTests
         workbook.SaveAs(caminho);
         return caminho;
     }
+
+    [Theory]
+    [InlineData("1", "BARAO")]
+    [InlineData("2", "VELASQUES")]
+    [InlineData("3", "COHAB")]
+    [InlineData("4", "REGENTE")]
+    [InlineData("5", "RANCHARIA")]
+    [InlineData("06", "MARTINOPOL")]
+    [InlineData("Rancharia", "RANCHARIA")]
+    public void NormalizarLoja_NumeroEhODaEquipe(string texto, string esperado) =>
+        Assert.Equal(esperado, PrecoTabelaExcelImportador.NormalizarLoja(texto));
 }

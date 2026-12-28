@@ -26,6 +26,7 @@ public sealed class CompradoresViewModel : ViewModelBase
     private readonly NotaFiscalRepository _repository;
 
     private IReadOnlyDictionary<int, LojaVsmMap> _lojas = new Dictionary<int, LojaVsmMap>();
+    private IReadOnlyDictionary<int, int> _numerosLoja = new Dictionary<int, int>();
     private IReadOnlyDictionary<string, string> _nomesFornecedor = new Dictionary<string, string>();
     private readonly Dictionary<int, string> _cnpjs = [];
     private readonly HashSet<int> _fornecedoresLidos = [];
@@ -169,11 +170,13 @@ public sealed class CompradoresViewModel : ViewModelBase
     public Task IniciarAsync() => ExecutarPedidosAsync(async () =>
     {
         _lojas = await _repository.ObterMapaLojasVsmAsync();
+        _numerosLoja = PedidosCompradores.NumerosDasLojas(
+            _lojas.Values, await _repository.ObterLojasCadastradasAsync());
         _nomesFornecedor = await _repository.ObterNomesFornecedorPorCnpjAsync();
         LojaOpcoes =
         [
             LojaOpcoes[0],
-            .. _lojas.Values.OrderBy(l => l.CodLoja).Select(l => new LojaFiltro(l.CodLoja, NomeLoja(l.CodLoja)))
+            .. _lojas.Values.OrderBy(l => NumeroLoja(l.CodLoja)).Select(l => new LojaFiltro(l.CodLoja, NomeLoja(l.CodLoja)))
         ];
         OnPropertyChanged(nameof(LojaOpcoes));
         await ConsultarPedidosAsync();
@@ -206,7 +209,7 @@ public sealed class CompradoresViewModel : ViewModelBase
             await CarregarNomesAsync(itens.Select(i => i.CodProd));
         itens = PedidosCompradores.Procurar(itens, texto, _nomesProduto);
 
-        var recusados = PedidosCompradores.Agrupar(itens, FiltroPedidos.Recusados);
+        var recusados = PedidosCompradores.Agrupar(itens, FiltroPedidos.Recusados, NumeroLoja);
         var depois = await ListarDepoisAsync(recusados, itens, inicio, fim);
 
         _inicioBusca = inicio;
@@ -260,7 +263,7 @@ public sealed class CompradoresViewModel : ViewModelBase
     {
         var versao = ++_versaoLista;
         var recusas = filtro is FiltroPedidos.Recusados or FiltroPedidos.SemSolucao;
-        IReadOnlyList<CasoPedido> casos = recusas ? _recusados : PedidosCompradores.Agrupar(_itens, filtro);
+        IReadOnlyList<CasoPedido> casos = recusas ? _recusados : PedidosCompradores.Agrupar(_itens, filtro, NumeroLoja);
 
         if (filtro == FiltroPedidos.SemSolucao)
             casos = casos.Where(c => !_depoisRecusados[c.Chave].TemSolucao).ToList();
@@ -491,6 +494,8 @@ public sealed class CompradoresViewModel : ViewModelBase
 
     private string NomeProduto(int codigo)
         => _nomesProduto.GetValueOrDefault(codigo) is { Length: > 0 } nome ? nome : "Sem nome no VSM";
+
+    private int NumeroLoja(int codigo) => _numerosLoja.GetValueOrDefault(codigo, int.MaxValue);
 
     private string NomeLoja(int codigo)
     {

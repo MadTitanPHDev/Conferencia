@@ -27,7 +27,8 @@ public class PedidosCompradoresTests
     {
         var casos = PedidosCompradores.Agrupar(
             [Pedido(3, "X", motivo: "NOVO"), Pedido(1, "X", motivo: "ANTIGO"), Pedido(2, "X", loja: 2), Pedido(4, "F")],
-            FiltroPedidos.Recusados);
+            FiltroPedidos.Recusados,
+            loja => loja);
 
         Assert.Equal(2, casos.Count);
         Assert.Equal(2, casos[0].Pedidos.Count);
@@ -37,7 +38,21 @@ public class PedidosCompradoresTests
 
     [Fact]
     public void Agrupar_Todos_NaoFiltraStatus()
-        => Assert.Equal(3, PedidosCompradores.Agrupar([Pedido(1, "X"), Pedido(2, "A"), Pedido(3, "F")], FiltroPedidos.Todos)[0].Pedidos.Count);
+        => Assert.Equal(3, PedidosCompradores.Agrupar([Pedido(1, "X"), Pedido(2, "A"), Pedido(3, "F")], FiltroPedidos.Todos, loja => loja)[0].Pedidos.Count);
+
+    [Fact]
+    public void Agrupar_SegueONumeroDaEquipe_NaoOCodLoja()
+    {
+        var numeros = PedidosCompradores.NumerosDasLojas(LojaVsmMapSeed.Lojas, LojaOrdemSeed.LojasPadrao);
+        var casos = PedidosCompradores.Agrupar(
+            Enumerable.Range(1, 6).Select(loja => Pedido(loja, "X", loja: loja)),
+            FiltroPedidos.Recusados,
+            loja => numeros[loja]);
+
+        // CODLOJA: 1 Barao, 3 Velasques, 4 Cohab, 5 Regente, 2 Rancharia, 6 Martinopolis.
+        Assert.Equal([1, 3, 4, 5, 2, 6], casos.Select(c => c.Chave.Loja));
+        Assert.Equal(LojaVsmMapSeed.Lojas.Count, numeros.Count);
+    }
 
     [Fact]
     public void Depois_SoContaPedidoAtendidoMaisNovo_DaMesmaLoja()

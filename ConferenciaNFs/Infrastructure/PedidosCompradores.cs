@@ -41,6 +41,17 @@ public static class PedidosCompradores
     /// <summary>Distância máxima entre a sugestão e o pedido que ela pode ter gerado.</summary>
     public const int DiasSugestao = 7;
 
+    /// <summary>Numero da equipe de cada CODLOJA. Loja sem ordem cadastrada fica de fora.</summary>
+    public static IReadOnlyDictionary<int, int> NumerosDasLojas(
+        IEnumerable<LojaVsmMap> lojas,
+        IEnumerable<LojaOrdem> ordens)
+    {
+        var porApelido = ordens.ToDictionary(o => LojaAliasNormalizer.Normalizar(o.ApelidoLoja), o => o.NumeroOrdem);
+        return lojas
+            .Where(l => porApelido.ContainsKey(LojaAliasNormalizer.Normalizar(l.ApelidoLoja)))
+            .ToDictionary(l => l.CodLoja, l => porApelido[LojaAliasNormalizer.Normalizar(l.ApelidoLoja)]);
+    }
+
     public static bool Tem(PedidoItemVsm item, string status)
         => string.Equals(item.Status.Trim(), status, StringComparison.OrdinalIgnoreCase);
 
@@ -49,8 +60,14 @@ public static class PedidosCompradores
     /// <summary>EAN tem 8 dígitos ou mais; o código do VSM tem menos.</summary>
     public static bool EhCodigoProduto(string texto) => texto.Length < 8 && EhNumero(texto);
 
-    /// <summary>Agrupa por loja e produto. SemSolucao agrupa como Recusados; quem chama separa depois.</summary>
-    public static IReadOnlyList<CasoPedido> Agrupar(IEnumerable<PedidoItemVsm> itens, FiltroPedidos filtro)
+    /// <summary>
+    /// Agrupa por loja e produto. SemSolucao agrupa como Recusados; quem chama separa depois.
+    /// As lojas seguem o numero da equipe (LojaOrdem), que nas lojas 2 a 5 difere do CODLOJA.
+    /// </summary>
+    public static IReadOnlyList<CasoPedido> Agrupar(
+        IEnumerable<PedidoItemVsm> itens,
+        FiltroPedidos filtro,
+        Func<int, int> numeroDaLoja)
     {
         var status = filtro switch
         {
@@ -64,7 +81,8 @@ public static class PedidosCompradores
             .Where(i => status is null || Tem(i, status))
             .GroupBy(i => i.Chave)
             .Select(g => new CasoPedido(g.OrderBy(i => i.IdPedido).ToList()))
-            .OrderBy(c => c.Chave.Loja)
+            .OrderBy(c => numeroDaLoja(c.Chave.Loja))
+            .ThenBy(c => c.Chave.Loja)
             .ThenByDescending(c => c.Ultimo.IdPedido)
             .ThenBy(c => c.Chave.Produto)
             .ToList();

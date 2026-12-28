@@ -88,9 +88,10 @@ public static class PrecoTabelaExcelImportador
 
         if (int.TryParse(limpo, NumberStyles.Integer, CultureInfo.InvariantCulture, out var codigo))
         {
-            var peloCodigo = LojaVsmMapSeed.Lojas.FirstOrDefault(l => l.CodLoja == codigo);
-            if (peloCodigo is not null)
-                return peloCodigo.ApelidoLoja;
+            // Numero que a equipe usa (tela do VSM). Nas lojas 2 a 5 ele difere do CODLOJA.
+            var peloNumero = LojaOrdemSeed.LojasPadrao.FirstOrDefault(l => l.NumeroOrdem == codigo);
+            if (peloNumero is not null)
+                return peloNumero.ApelidoLoja;
         }
 
         return LojaAliasNormalizer.Normalizar(limpo);
