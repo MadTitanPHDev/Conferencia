@@ -13,6 +13,8 @@ public class ModoTesteTests
 
     [Theory]
     [InlineData(Equipe)]
+    [InlineData("Host=servidor;Database=conferencia2;Username=u")]
+    [InlineData("Host=servidor;Database=testedb;Username=u")]
     [InlineData("Host=servidor;Username=u")]
     [InlineData("")]
     [InlineData(null)]
@@ -31,7 +33,7 @@ public class ModoTesteTests
         });
 
         var conexao = new NpgsqlConnectionStringBuilder(teste.ConnectionString);
-        Assert.Equal("conferencia2", conexao.Database);
+        Assert.Equal("TESTEdb", conexao.Database);
         Assert.Equal("servidor", conexao.Host);
         Assert.Equal("Server=vsm", teste.MysqlConnectionString);
         Assert.False(teste.SincronizarVsm);

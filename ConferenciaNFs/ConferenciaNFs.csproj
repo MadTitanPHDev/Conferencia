@@ -17,7 +17,7 @@
     <Configurations>Debug;Release;Teste</Configurations>
   </PropertyGroup>
 
-  <!-- Versao de teste (dotnet run -c Teste): exe separado, so abre o banco conferencia2. -->
+  <!-- Versao de teste (dotnet run -c Teste): exe separado, so abre o banco TESTEdb. -->
   <PropertyGroup Condition="'$(Configuration)' == 'Teste'">
     <DefineConstants>$(DefineConstants);MODO_TESTE</DefineConstants>
     <AssemblyName>ConferenciaNFs.Teste</AssemblyName>

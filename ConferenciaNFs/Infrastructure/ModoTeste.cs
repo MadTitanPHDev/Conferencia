@@ -10,7 +10,7 @@ namespace ConferenciaNFs.Infrastructure;
 public static class ModoTeste
 {
     /// <summary>Unico banco PostgreSQL que a versao de teste pode abrir.</summary>
-    public const string BancoPermitido = "conferencia2";
+    public const string BancoPermitido = "TESTEdb";
 
     // Propriedade, e nao const, para o compilador nao marcar codigo inalcancavel.
     public static bool Ativo { get; } =
