@@ -1560,6 +1560,15 @@ public sealed partial class NotaFiscalRepository
         return limpos;
     }
 
+    /// <summary>Nome conhecido no app para cada CNPJ de fornecedor.</summary>
+    public async Task<IReadOnlyDictionary<string, string>> ObterNomesFornecedorPorCnpjAsync(
+        CancellationToken cancellationToken = default)
+    {
+        await using var connection = CriarConexao();
+        await connection.OpenAsync(cancellationToken);
+        return await CarregarNomesFornecedorPorCnpjAsync(connection, cancellationToken);
+    }
+
     private static async Task<Dictionary<string, string>> CarregarNomesFornecedorPorCnpjAsync(
         NpgsqlConnection connection,
         CancellationToken cancellationToken)

@@ -8,7 +8,7 @@ namespace ConferenciaNFs.Data;
 /// <summary>
 /// Leitura das notas de compra no VSM (MySQL). Nao grava nada no ERP.
 /// </summary>
-public sealed class VsmComprasReader
+public sealed partial class VsmComprasReader
 {
     private readonly string _connectionString;
 

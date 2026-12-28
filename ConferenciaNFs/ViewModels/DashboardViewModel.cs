@@ -81,6 +81,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         PesquisarProdutoCommand = new RelayCommand(PesquisarProduto);
         ConsultaCmedCommand = new RelayCommand(AbrirConsultaCmed);
         AlertasItemCommand = new RelayCommand(AbrirAlertasItem);
+        CompradoresCommand = new RelayCommand(AbrirCompradores);
         ExportarTodasCommand = new AsyncRelayCommand(_ => ExportarTodasAsync(), _ => PodeExportarTodas);
         RecalcularHerancaDiaCommand = new AsyncRelayCommand(
             _ => RecalcularHerancaDiaAsync(),
@@ -351,6 +352,7 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
     public ICommand VoltarHojeCommand { get; }
     public ICommand PesquisarNotaCommand { get; }
     public ICommand PesquisarProdutoCommand { get; }
+    public ICommand CompradoresCommand { get; }
     public ICommand ConsultaCmedCommand { get; }
     public ICommand AlertasItemCommand { get; }
     public ICommand ExportarTodasCommand { get; }
@@ -1409,6 +1411,26 @@ public sealed class DashboardViewModel : ViewModelBase, IDisposable
         {
             Owner = Application.Current.MainWindow
         };
+        janela.ShowDialog();
+    }
+
+    private void AbrirCompradores(object? parameter)
+    {
+        if (_syncVsm is null)
+        {
+            MessageBox.Show(
+                "A conexão com o VSM não está configurada.\nNão é possível ver pedidos e sugestões.",
+                "Compradores",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
+
+        var janela = new CompradoresWindow(_syncVsm.Reader, _repository)
+        {
+            Owner = Application.Current.MainWindow
+        };
+
         janela.ShowDialog();
     }
 

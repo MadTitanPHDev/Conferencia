@@ -11,6 +11,7 @@
     <SolidColorBrush x:Key="Brush.CalendarMuted" Color="#D5DCE6"/>
     <SolidColorBrush x:Key="Brush.DifAlerta" Color="#FFB4AB"/>
     <SolidColorBrush x:Key="Brush.EstoqueAntigo" Color="#F2B35E"/>
+    <SolidColorBrush x:Key="Brush.Atendido" Color="#9BD67A"/>
     <SolidColorBrush x:Key="Brush.OutrasNotasBg" Color="#23395B"/>
     <SolidColorBrush x:Key="Brush.OutrasNotasFg" Color="#A9CDF5"/>
     <SolidColorBrush x:Key="Brush.TextSecondary" Color="#A8B0BC"/>
