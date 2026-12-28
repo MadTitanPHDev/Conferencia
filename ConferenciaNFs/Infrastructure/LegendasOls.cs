@@ -83,6 +83,7 @@ public static class LegendasOls
     private static LegendaOlsColuna Coluna(string pessoa, params string[] itens) =>
         new() { Pessoa = pessoa, Itens = itens.OrderBy(i => i, Ordem).ToArray() };
 
+    /// <summary>Lojas em ordem crescente do numero.</summary>
     private static LegendaOlsColuna ColunaLojas(string pessoa, int inicio, int fim)
     {
         var linhas = new List<string>();
@@ -95,13 +96,7 @@ public static class LegendasOls
         return new LegendaOlsColuna
         {
             Pessoa = pessoa,
-            Itens = linhas.OrderBy(NomeDaLoja, Ordem).ToArray()
+            Itens = linhas
         };
-    }
-
-    private static string NomeDaLoja(string linha)
-    {
-        var espaco = linha.IndexOf(' ');
-        return espaco < 0 ? linha : linha[(espaco + 1)..];
     }
 }
